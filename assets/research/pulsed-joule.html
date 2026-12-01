@@ -29,7 +29,7 @@ const TX=14,TW=183,cfp={x:72,w:71},tubeY=x=>114.4-0.04035*(x-13.6),IMG={x:0,y:46
 el('image',Object.assign({href:'pulsed-joule-cold.webp'},IMG));
 const warmImg=el('image',Object.assign({href:'pulsed-joule-warm.webp',opacity:0},IMG)),hotImg=el('image',Object.assign({href:'pulsed-joule-hot.webp',opacity:0},IMG));
 tx(cfp.x+cfp.w/2,158,'carbon fiber paper',{'text-anchor':'middle','font-size':12,fill:'#666'});
-const tread=tx(206,70,'',{'text-anchor':'end','font-size':14,fill:'#222','font-weight':600});
+const tread=tx(12,70,'',{'font-size':14,fill:'#222','font-weight':600});
 /* the leads' terminals: + and -, with a pulse symbol between them */
 const eL=68.4,eR=146.6,ETOP=60;
 [[eL,'+'],[eR,'\u2212']].forEach(([x,c])=>tx(x,ETOP-5,c,{'text-anchor':'middle','font-size':13,fill:'#7a4a1f'}));
