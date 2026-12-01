@@ -1,0 +1,364 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: transparent;
+        overflow: hidden;
+      }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }
+    </script>
+  </head>
+  <body>
+    <script type="module">
+      /* PCM-heated hydrogen release, after the International Journal of Energy Research 2021 cover.
+         part=2021   methanol reformer: a U-tube bed in a glass chamber over a pool of diphenylmethane (DPM), a heater
+                     coil in the pool. With mask=legin|legout|pool|vapor it renders the region the card tints with a
+                     measured temperature.
+         part=2024   MCH dehydrogenation: three catalyst modules in series in a benzyltoluene bath, a heater coil in the
+                     liquid and a burner under the vessel. */
+      import { THREE, q, num, stage, glassy, canvasTex, rng, glowTex, streak } from "./lib.js";
+      const PART = q.get("part") || "2021";
+      const Y21 = PART === "2021";
+      const S = stage(
+        Y21
+          ? { w: 480, h: 624, fov: 10, cx: 0, cy: 6.2, cz: 23, lx: 0, ly: 1.55, ry: 0.16 }
+          : { w: 588, h: 756, fov: 10, cx: 0, cy: 4.6, cz: 25.5, lx: 0.08, ly: 1.42, ry: 0.0 }
+      );
+      const { rig } = S;
+      const marks = {};
+
+      const steel = new THREE.MeshStandardMaterial({ color: 0xb9bfc8, metalness: 0.85, roughness: 0.28 });
+      const darkSteel = new THREE.MeshStandardMaterial({ color: 0x7f868f, metalness: 0.88, roughness: 0.32 });
+      /* the reformer's tubes are pale so that the card's temperature tint reads on them */
+      const tubeM = new THREE.MeshStandardMaterial({ color: 0xe4e7ec, metalness: 0.55, roughness: 0.3 });
+      const hexNut = (r, h, m = steel) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 6), m);
+
+      /* a pipe along a polyline, its corners bent with radius rc */
+      function pipe(pts, r, rc, m) {
+        const P = pts.map((p) => new THREE.Vector3(...p)),
+          path = new THREE.CurvePath();
+        let a = P[0];
+        for (let i = 1; i < P.length - 1; i++) {
+          const b = P[i],
+            c = P[i + 1],
+            u = b.clone().sub(a).normalize(),
+            w = c.clone().sub(b).normalize(),
+            p0 = b.clone().addScaledVector(u, -rc),
+            p1 = b.clone().addScaledVector(w, rc);
+          path.add(new THREE.LineCurve3(a, p0));
+          path.add(new THREE.QuadraticBezierCurve3(p0, b, p1));
+          a = p1;
+        }
+        path.add(new THREE.LineCurve3(a, P[P.length - 1]));
+        const mesh = new THREE.Mesh(new THREE.TubeGeometry(path, 400, r, 16, false), m);
+        rig.add(mesh);
+        return mesh;
+      }
+
+      /* a glass vessel on a base flange, closed by a bolted lid */
+      function vessel(R, H, baseR, lidR, glassBottom) {
+        const outer = new THREE.Mesh(
+          new THREE.CylinderGeometry(R, R, H, 200, 1, true),
+          glassy(0xe6ecf3, 0.03, num("ga1", 0.56), num("gp", 3.0), 0.5)
+        );
+        outer.position.y = H / 2;
+        rig.add(outer);
+        const inner = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.04, R - 0.04, H, 200, 1, true), glassy(0xe1e8f0, 0.01, 0.2, 3.0, 0.3));
+        inner.position.y = H / 2;
+        rig.add(inner);
+        for (const [th0, th1, a] of [
+          [-0.95, -0.72, 0.7],
+          [0.9, 0.98, 0.4],
+        ]) {
+          const s = streak(R * 1.003, H * 0.96, th0, th1, a);
+          s.position.y = H / 2;
+          rig.add(s);
+        }
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(baseR, baseR, 0.12, 120), steel);
+        base.position.y = -0.06;
+        rig.add(base);
+        const lid = new THREE.Mesh(new THREE.CylinderGeometry(lidR, lidR, 0.1, 120), steel);
+        lid.position.y = H + 0.05;
+        rig.add(lid);
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2 + 0.3;
+          const b1 = hexNut(0.05, 0.05, darkSteel);
+          b1.position.set(Math.sin(a) * (baseR - 0.1), 0.025, Math.cos(a) * (baseR - 0.1));
+          rig.add(b1);
+          const b2 = hexNut(0.045, 0.045, darkSteel);
+          b2.position.set(Math.sin(a) * (lidR - 0.08), H + 0.12, Math.cos(a) * (lidR - 0.08));
+          rig.add(b2);
+        }
+        S.shadow(0, 0, -0.125, baseR * num("shw", 2.15), baseR * 1.7, 0.9);
+        marks.lidL = [-lidR, H + 0.1, 0];
+        marks.lidR = [lidR, H + 0.1, 0];
+        marks.baseBot = [0, -0.12, baseR];
+        marks.vesselL = [-R, H / 2, 0];
+        marks.vesselR = [R, H / 2, 0];
+      }
+
+      /* a compression fitting where a tube passes the lid: body, nut, and the tube above */
+      function fitting(x, z, H, r) {
+        const body = hexNut(r * 1.55, 0.1);
+        body.position.set(x, H + 0.15, z);
+        rig.add(body);
+        const nut = hexNut(r * 1.35, 0.09);
+        nut.position.set(x, H + 0.245, z);
+        nut.rotation.y = 0.5;
+        rig.add(nut);
+      }
+
+      /* a liquid filling the vessel to depth d: a translucent body, a brighter surface, a meniscus line on the glass */
+      function liquid(r, d, color, a, tag) {
+        const body = new THREE.Mesh(
+          new THREE.CylinderGeometry(r, r, d, 160, 1, true),
+          new THREE.MeshPhysicalMaterial({ color, roughness: 0.25, transparent: true, opacity: a, depthWrite: false, side: THREE.DoubleSide })
+        );
+        body.position.y = d / 2;
+        const surfTex = canvasTex(256, 256, (g, w) => {
+          const r2 = g.createLinearGradient(0, 0, 0, w);
+          r2.addColorStop(0, "rgba(255,255,255,0.95)");
+          r2.addColorStop(1, "rgba(255,255,255,0.55)");
+          g.fillStyle = r2;
+          g.fillRect(0, 0, w, w);
+        });
+        const surf = new THREE.Mesh(
+          new THREE.CircleGeometry(r, 160),
+          new THREE.MeshPhysicalMaterial({
+            color,
+            map: surfTex,
+            roughness: 0.08,
+            clearcoat: 1,
+            transparent: true,
+            opacity: Math.min(1, a + 0.2),
+            depthWrite: false,
+          })
+        );
+        surf.rotation.x = -Math.PI / 2;
+        surf.position.y = d;
+        const men = new THREE.Mesh(new THREE.TorusGeometry(r, 0.014, 8, 200), new THREE.MeshStandardMaterial({ color: 0xf4f2ee, roughness: 0.3 }));
+        men.rotation.x = Math.PI / 2;
+        men.position.y = d;
+        for (const m of [body, surf]) {
+          m.userData = tag ? { mask: tag, maskBehind: true } : {};
+          rig.add(m);
+        }
+        men.userData = tag ? { mask: tag } : {};
+        rig.add(men);
+      }
+
+      if (Y21) {
+        const R = 1.0,
+          H = num("h21", 2.9),
+          PD = num("pd", 0.58),
+          LX = 0.305,
+          LR = 0.135,
+          UB = PD + LX,
+          TOP = H + num("stub", 0.5);
+        vessel(R, H, 1.24, 1.12);
+        /* DPM pool; the card tints it with the liquid's temperature */
+        liquid(R - 0.045, PD, 0xd9d5ce, num("po", 0.62), "pool");
+        /* the vapour space above it, only for the mask */
+        const vap = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.045, R - 0.045, H - PD, 160), new THREE.MeshBasicMaterial());
+        vap.position.y = PD + (H - PD) / 2;
+        vap.userData = { mask: "vapor", maskBehind: true, maskOnly: true };
+        rig.add(vap);
+        /* U-tube bed: inlet half on the left, outlet half on the right, split at the bottom of the bend */
+        for (const [s, tag] of [
+          [-1, "legin"],
+          [1, "legout"],
+        ]) {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(LR, LR, TOP - UB, 64), tubeM);
+          leg.position.set(s * LX, UB + (TOP - UB) / 2, 0);
+          leg.userData = { mask: tag };
+          rig.add(leg);
+          const bend = new THREE.Mesh(new THREE.TorusGeometry(LX, LR, 32, 48, Math.PI / 2), tubeM);
+          bend.rotation.z = s < 0 ? Math.PI : -Math.PI / 2;
+          bend.position.set(0, UB, 0);
+          bend.userData = { mask: tag };
+          rig.add(bend);
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(LR * 0.72, LR * 0.72, 0.02, 48), darkSteel);
+          cap.position.set(s * LX, TOP + 0.01, 0);
+          rig.add(cap);
+          fitting(s * LX, 0, H, LR);
+        }
+        /* heater coil in the pool */
+        class Helix extends THREE.Curve {
+          getPoint(t, v = new THREE.Vector3()) {
+            const a = t * Math.PI * 2 * 3;
+            return v.set(Math.sin(a) * 0.8, 0.1 + t * 0.27, Math.cos(a) * 0.8);
+          }
+        }
+        const coilM = new THREE.MeshStandardMaterial({ color: 0x4a1a10, roughness: 0.5, emissive: 0xff4a1a, emissiveIntensity: num("ci", 0.9) });
+        rig.add(new THREE.Mesh(new THREE.TubeGeometry(new Helix(), 400, 0.026, 12, false), coilM));
+        S.glow(glowTex("255,110,60", "240,70,30"), 0, 0.24, 0.85, 2.0, 0.55, num("cg", 0.45));
+        Object.assign(marks, {
+          inTop: [-LX, TOP, 0],
+          outTop: [LX, TOP, 0],
+          inL: [-LX - LR, H * 0.7, 0],
+          inR: [-LX + LR, H * 0.7, 0],
+          outL: [LX - LR, H * 0.7, 0],
+          outR: [LX + LR, H * 0.7, 0],
+          inUB: [-LX, UB, 0],
+          outUB: [LX, UB, 0],
+          bendBot: [0, UB - LX, 0],
+          poolTop: [0, PD, 0],
+          poolTopL: [-(R - 0.045), PD, 0],
+          poolTopR: [R - 0.045, PD, 0],
+          bedIn: [-LX, H - 0.28, 0],
+          lidTop: [0, H + 0.1, 0],
+        });
+      }
+
+      if (!Y21) {
+        const R = 1.27,
+          H = num("h24", 3.0),
+          PD = num("bt", 0.68),
+          MX = [-0.61, 0, 0.61],
+          MR = 0.17,
+          MB = 0.78,
+          MT = num("mt", 2.45),
+          PR = 0.036;
+        vessel(R, H, 1.38, 1.4);
+        /* benzyltoluene bath */
+        liquid(R - 0.045, PD, 0xe7b07a, 0.72);
+        /* three catalyst modules, flanged at both ends */
+        const modM = new THREE.MeshStandardMaterial({ color: 0xc9ced6, metalness: 0.8, roughness: 0.3 });
+        for (const x of MX) {
+          const m = new THREE.Mesh(new THREE.CylinderGeometry(MR, MR, MT - MB, 64), modM);
+          m.position.set(x, (MT + MB) / 2, 0);
+          rig.add(m);
+          for (const y of [MB, MT]) {
+            const f = new THREE.Mesh(new THREE.CylinderGeometry(MR * 1.28, MR * 1.28, 0.05, 48), steel);
+            f.position.set(x, y, 0);
+            rig.add(f);
+          }
+        }
+        /* piping in series: in through the lid to module 1, 1 to 2 below, 2 to 3 above, 3 out through the wall */
+        const pipeM = new THREE.MeshStandardMaterial({ color: 0x9ea5ae, metalness: 0.9, roughness: 0.25 });
+        const lo = MB - 0.2,
+          hi = MT + 0.2,
+          inTop = H + 0.32;
+        pipe(
+          [
+            [MX[0], MT, 0],
+            [MX[0], inTop, 0],
+          ],
+          PR,
+          0.1,
+          pipeM
+        );
+        pipe(
+          [
+            [MX[0], MB, 0],
+            [MX[0], lo, 0],
+            [MX[1], lo, 0],
+            [MX[1], MB, 0],
+          ],
+          PR,
+          0.1,
+          pipeM
+        );
+        pipe(
+          [
+            [MX[1], MT, 0],
+            [MX[1], hi, 0],
+            [MX[2], hi, 0],
+            [MX[2], MT, 0],
+          ],
+          PR,
+          0.1,
+          pipeM
+        );
+        const outY = MB - 0.24;
+        pipe(
+          [
+            [MX[2], MB, 0],
+            [MX[2], outY, 0],
+            [R + 0.36, outY, 0],
+          ],
+          PR,
+          0.1,
+          pipeM
+        );
+        fitting(MX[0], 0, H, PR * 1.6);
+        const port = new THREE.Mesh(new THREE.CylinderGeometry(PR * 2.2, PR * 2.2, 0.12, 6), steel);
+        port.rotation.z = Math.PI / 2;
+        port.position.set(R + 0.05, outY, 0);
+        rig.add(port);
+        /* electric heater: a coil lying in the liquid, its leads up through the lid */
+        const CL = 1.0;
+        class Coil extends THREE.Curve {
+          getPoint(t, v = new THREE.Vector3()) {
+            const a = t * Math.PI * 2 * 13;
+            return v.set(-CL + t * 2 * CL, 0.33 + Math.sin(a) * 0.1, 0.25 + Math.cos(a) * 0.1);
+          }
+        }
+        const coilM = new THREE.MeshStandardMaterial({ color: 0x4a1a10, roughness: 0.5, emissive: 0xff6a22, emissiveIntensity: num("ci", 1.0) });
+        rig.add(new THREE.Mesh(new THREE.TubeGeometry(new Coil(), 1200, 0.022, 10, false), coilM));
+        for (const s of [-1, 1])
+          pipe(
+            [
+              [s * CL, 0.33, 0.25],
+              [s * CL, 0.33, 0.25 + 0.0001],
+              [s * (CL + 0.02), H + 0.28, 0.25],
+            ],
+            0.026,
+            0.01,
+            steel
+          );
+        S.glow(glowTex("255,140,70", "255,90,30"), 0, 0.33, 0.6, 2.6, 0.45, num("cg", 0.4));
+        /* burner under the vessel: a pipe with a row of ports */
+        const bY = num("by", -0.66);
+        const burner = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.1, 32), darkSteel);
+        burner.rotation.z = Math.PI / 2;
+        burner.position.set(0, bY, 0);
+        rig.add(burner);
+        for (let i = 0; i < 7; i++) {
+          const x = -0.9 + (i * 1.8) / 6,
+            nz = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.038, 0.06, 16), darkSteel);
+          nz.position.set(x, bY + 0.07, 0);
+          rig.add(nz);
+          marks["fl" + i] = [x, bY + 0.1, 0];
+        }
+        Object.assign(marks, {
+          inTop: [MX[0], inTop, 0],
+          m1T: [MX[0], MT, 0],
+          m1B: [MX[0], MB, 0],
+          m2T: [MX[1], MT, 0],
+          m2B: [MX[1], MB, 0],
+          m3T: [MX[2], MT, 0],
+          m3B: [MX[2], MB, 0],
+          lo1: [MX[0], lo, 0],
+          lo2: [MX[1], lo, 0],
+          hi2: [MX[1], hi, 0],
+          hi3: [MX[2], hi, 0],
+          out3: [MX[2], outY, 0],
+          outEnd: [R + 0.36, outY, 0],
+          m1L: [MX[0] - MR, 1.8, 0],
+          m1R: [MX[0] + MR, 1.8, 0],
+          m2L: [MX[1] - MR, 1.8, 0],
+          m2R: [MX[1] + MR, 1.8, 0],
+          m3L: [MX[2] - MR, 1.8, 0],
+          m3R: [MX[2] + MR, 1.8, 0],
+          btTop: [0, PD, 0],
+          coilL: [-CL, 0.33, 0.25],
+          coilR: [CL, 0.33, 0.25],
+          burnerL: [-1.05, bY, 0],
+          burnerR: [1.05, bY, 0],
+          leadTopL: [-CL - 0.02, H + 0.28, 0.25],
+          leadTopR: [CL + 0.02, H + 0.28, 0.25],
+        });
+      }
+
+      window.__marks = marks;
+      S.finish();
+    </script>
+  </body>
+</html>

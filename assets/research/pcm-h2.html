@@ -28,25 +28,25 @@ const A='#1f3a68';
 const lerp=(a,b,f)=>a+(b-a)*f;
 const val=(k,t)=>{const u=(t-120)/0.5,i=Math.max(0,Math.min(59,Math.floor(u))),f=Math.max(0,Math.min(1,u-i));return lerp(D[k][i],D[k][i+1],f)};
 const col=T=>{const u=Math.max(0,Math.min(1,(T-190)/95)),s=[[74,112,180],[236,238,242],[196,86,82]];const i=u<.5?0:1,f=u<.5?u*2:u*2-1;return 'rgb('+s[i].map((v,j)=>Math.round(lerp(v,s[i+1][j],f))).join(',')+')'};
-/* reactor: chamber with U-tube bed (Fig. 3E proportions) */
-const X=22,Y=62,W=118,H=170;
+/* reactor, rendered in 3D (research-source/pcm-h2.html): a U-tube bed in a glass chamber over a pool of DPM with a
+   heater coil. Masks from the same scene let the measured temperatures tint the vapor space, the pool and the bed's
+   inlet and outlet halves, as the drawn chamber did. */
 const month=tx(385,32,'',{'text-anchor':'end',fill:'#222','font-weight':600,'font-size':16});
-const ch=el('rect',{x:X,y:Y,width:W,height:H,rx:4,stroke:'#8a8f99','stroke-width':1});
-const pool=el('rect',{x:X,y:Y+H-34,width:W,height:34,rx:0,opacity:.9});
-el('rect',{x:X,y:Y,width:W,height:H,rx:4,fill:'none',stroke:'#8a8f99','stroke-width':1});
-const legIn=el('path',{stroke:'#555','stroke-width':.8}),legOut=el('path',{stroke:'#555','stroke-width':.8});
-const lx=X+34,rx2=X+70,lw=16,top=Y-10,bt=Y+H-52;
-legIn.setAttribute('d',`M${lx} ${top}V${bt}a${(rx2+lw-lx)/2} ${(rx2+lw-lx)/2} 0 0 0 ${(rx2+lw-lx)/2} ${(rx2+lw-lx)/2}V${bt+(rx2+lw-lx)/2-lw}a${(rx2+lw-lx)/2-lw} ${(rx2+lw-lx)/2-lw} 0 0 1 ${-(rx2+lw-lx)/2+lw} ${-(rx2+lw-lx)/2+lw}V${top}Z`);
-legOut.setAttribute('d',`M${rx2+lw} ${top}V${bt}a${(rx2+lw-lx)/2} ${(rx2+lw-lx)/2} 0 0 1 ${-(rx2+lw-lx)/2} ${(rx2+lw-lx)/2}V${bt+(rx2+lw-lx)/2-lw}a${(rx2+lw-lx)/2-lw} ${(rx2+lw-lx)/2-lw} 0 0 0 ${(rx2+lw-lx)/2-lw} ${-(rx2+lw-lx)/2+lw}V${top}Z`);
+const IMG21={x:0,y:36,width:160,height:208},defs=el('defs',{});
+el('image',Object.assign({href:'pcm-h2-2021.webp'},IMG21));
+const tint=(k,a)=>{const m=el('mask',{id:'pm-'+k,maskUnits:'userSpaceOnUse',x:0,y:36,width:160,height:208},defs);el('image',Object.assign({href:'pcm-h2-2021-'+k+'.webp'},IMG21),m);return el('rect',Object.assign({mask:'url(#pm-'+k+')',opacity:a,style:'mix-blend-mode:multiply'},IMG21))};
+const ch=tint('vapor',.45),pool=tint('pool',.9),legIn=tint('legin',1),legOut=tint('legout',1);
+/* the bed's legs in the picture: left edges, width, and where the bend starts; the pool's surface; the lid */
+const lx=57.8,rx2=88.5,lw=13.7,bt=172.9,poolY=188,lidY=80;
 
 /* reactants and products along the U-tube centerline: CH3OH + H2O in, H2 + CO2 out */
-const UL=lx+lw/2,UR=rx2+lw/2,UC=(UL+UR)/2,URAD=(UR-UL)/2,UTOP=Y-14;
+const UL=lx+lw/2,UR=rx2+lw/2,UC=(UL+UR)/2,URAD=(UR-UL)/2,UTOP=50;
 const legLen=bt-UTOP,arc=Math.PI*URAD,ULEN=2*legLen+arc;
 const upos=u=>{let d=u*ULEN;if(d<legLen)return [UL,UTOP+d];d-=legLen;if(d<arc){const a=Math.PI-d/URAD;return [UC+URAD*Math.cos(a),bt+URAD*Math.sin(a)]}d-=arc;return [UR,bt-d]};
 const NM=12,mols=[...Array(NM)].map((_,j)=>({j,c:el('circle',{r:2.4})}));
-const molKey=el('g',{});[[ '#2e4f8f','CH\u2083OH'],['#7fb2e5','H\u2082O'],['#fff','H\u2082'],['#8a8f99','CO\u2082']].forEach((k,i)=>{el('circle',{cx:X+6+[0,42,76,100][i],cy:Y+H+14,r:2.6,fill:k[0],stroke:k[0]=='#fff'?'#7d8fb0':'none'},molKey);tx(X+11+[0,42,76,100][i],Y+H+18,k[1],{'font-size':9,fill:'#666'},molKey)});
-const sel=el('rect',{x:lx-3,y:Y+6,width:lw+6,height:16,fill:'none',stroke:A,'stroke-width':1.6,rx:2});
-tx(lx+lw,Y-16,'CH\u2083OH + H\u2082O',{'text-anchor':'end','font-size':11,fill:'#444'});tx(rx2,Y-16,'H\u2082 + CO\u2082',{'font-size':11,fill:'#444'});el('path',{d:`M${lx+lw/2} ${Y-12}v8`,stroke:'#444','stroke-width':1});el('path',{d:`M${rx2+lw/2} ${Y-4}v-8`,stroke:'#444','stroke-width':1});
+const molKey=el('g',{});[[ '#2e4f8f','CH\u2083OH'],['#7fb2e5','H\u2082O'],['#fff','H\u2082'],['#8a8f99','CO\u2082']].forEach((k,i)=>{el('circle',{cx:28+[0,42,76,100][i],cy:256,r:2.6,fill:k[0],stroke:k[0]=='#fff'?'#7d8fb0':'none'},molKey);tx(33+[0,42,76,100][i],260,k[1],{'font-size':9,fill:'#666'},molKey)});
+const sel=el('rect',{x:lx-3,y:lidY-4,width:lw+6,height:16,fill:'none',stroke:A,'stroke-width':1.6,rx:2});
+tx(lx+lw,36,'CH\u2083OH + H\u2082O',{'text-anchor':'end','font-size':11,fill:'#444'});tx(rx2,36,'H\u2082 + CO\u2082',{'font-size':11,fill:'#444'});el('path',{d:`M${UL} 39v6`,stroke:'#444','stroke-width':1});el('path',{d:`M${UR} 45v-6`,stroke:'#444','stroke-width':1});
 const NB=16,bubs=[...Array(NB)].map(()=>el('circle',{r:1.8,fill:'#fff',opacity:0}));
 const glows=[...Array(NB)].map(()=>el('ellipse',{rx:3,ry:7,fill:'#ffb347',opacity:0}));
 
@@ -64,26 +64,23 @@ const ghostLab=tx(sx(122),sy(272)-6,'chamber',{'font-size':12,fill:'#9aa0aa',opa
 const line=el('path',{fill:'none',stroke:A,'stroke-width':1.8,'stroke-linejoin':'round'}),dot=el('circle',{r:2.6,fill:A});
 const cap=tx(200,282,'',{'text-anchor':'middle',fill:'#222','font-size':15,class:'cap'});
 const g21=el('g',{});[...svg.childNodes].forEach(n=>{if(n!==g21&&n!==cap&&n.tagName!=='defs')g21.appendChild(n)});svg.appendChild(cap);
-/* 2024: three catalytic modules in series inside a benzyltoluene (BT) shell; electric heater in the liquid, burner below */
-const g24=el('g',{opacity:0});const SX=18,SW=150,SY=48,SH=190,BTL=SY+SH-40;
-el('rect',{x:SX,y:SY,width:SW,height:SH,rx:5,fill:'#f2ece4',stroke:'#8a8f99'},g24);
-el('rect',{x:SX+1,y:BTL,width:SW-2,height:SY+SH-BTL-1,fill:'#e0a26a',opacity:.9},g24);
-let coil='';for(let i=0;i<=96;i++){const x=SX+14+i*(SW-28)/96;coil+=(i?'L':'M')+x.toFixed(1)+' '+(BTL+20+5*Math.sin(i/96*Math.PI*14)).toFixed(1)}
-el('path',{d:`M${SX+14} ${BTL+20}V${SY-6}M${SX+SW-14} ${BTL+20}V${SY-6}`,stroke:'#5f6470','stroke-width':1.4,fill:'none'},g24);
-const coilGlow=el('path',{d:coil,fill:'none',stroke:'#ff6a2a','stroke-width':6,'stroke-linecap':'round',opacity:.35},g24);
-const coilCore=el('path',{d:coil,fill:'none',stroke:'#ffd27a','stroke-width':1.8,'stroke-linecap':'round'},g24);
+/* 2024, rendered in 3D (research-source/pcm-h2.html, part=2024): three catalytic modules in series in a benzyltoluene
+   (BT) bath, an electric heater coil in the liquid and a burner under the vessel. The flames, the coil's glow, the
+   vapor and the molecules are drawn over it. */
+const g24=el('g',{opacity:0});
+el('image',{href:'pcm-h2-2024.webp',x:0,y:12,width:196,height:252},g24);
+/* positions in the picture: liquid surface, module left edges, width, tops and bottoms, the coil, the burner ports */
+const BTL=179,TXS=[49.7,84,118.2],TW2=19.1,TT2=80.4,TB2=173.5,CX0=37.2,CX1=149.8,CY=200.7,BY=246;
+const cg=el('radialGradient',{id:'cglow'},defs);el('stop',{offset:0,'stop-color':'#ff8a3d','stop-opacity':.7},cg);el('stop',{offset:1,'stop-color':'#ff6a2a','stop-opacity':0},cg);
+const coilGlow=el('ellipse',{cx:(CX0+CX1)/2,cy:CY,rx:(CX1-CX0)/2+10,ry:12,fill:'url(#cglow)',opacity:.35},g24);
 const sparks=[...Array(8)].map(()=>el('circle',{r:1.2,fill:'#ffd27a',opacity:0},g24));
-const bgrad=el('radialGradient',{id:'bglow',cx:'50%',cy:'100%',r:'70%'},svg.querySelector('defs')||el('defs',{}));el('stop',{offset:0,'stop-color':'#ffb347','stop-opacity':.55},bgrad);el('stop',{offset:1,'stop-color':'#ffb347','stop-opacity':0},bgrad);
-const bglow=el('ellipse',{cx:SX+SW/2,cy:SY+SH,rx:SW*0.55,ry:16,fill:'url(#bglow)'},g24);
-el('rect',{x:SX+14,y:SY+SH+22,width:SW-28,height:4,rx:2,fill:'#5f6470'},g24);
-const NF=7,flames=[...Array(NF)].map((_,i)=>({x:SX+22+i*(SW-44)/(NF-1),o:el('path',{fill:'#f07a2a',opacity:.9},g24),m:el('path',{fill:'#ffc247'},g24),b:el('path',{fill:'#5b8fd6',opacity:.85},g24)}));
+const bgrad=el('radialGradient',{id:'bglow',cx:'50%',cy:'100%',r:'70%'},defs);el('stop',{offset:0,'stop-color':'#ffb347','stop-opacity':.55},bgrad);el('stop',{offset:1,'stop-color':'#ffb347','stop-opacity':0},bgrad);
+const bglow=el('ellipse',{cx:93.6,cy:240,rx:84,ry:10,fill:'url(#bglow)'},g24);
+const NF=7,flames=[...Array(NF)].map((_,i)=>({x:43.6+i*16.65,o:el('path',{fill:'#f07a2a',opacity:.9},g24),m:el('path',{fill:'#ffc247'},g24),b:el('path',{fill:'#5b8fd6',opacity:.85},g24)}));
 const flame=(x,yb,w,h)=>`M${x-w} ${yb}C${x-w} ${yb-h*0.45} ${x-w*0.25} ${yb-h*0.7} ${x} ${yb-h}C${x+w*0.25} ${yb-h*0.7} ${x+w} ${yb-h*0.45} ${x+w} ${yb}Z`;
-
-const TXS=[SX+28,SX+64,SX+100],TW2=20,TT2=SY+18,TB2=BTL-6;
-TXS.forEach((x,i)=>{el('rect',{x,y:TT2,width:TW2,height:TB2-TT2,rx:4,fill:'#c9ced8',stroke:'#555','stroke-width':.8},g24);tx(x+TW2/2,TB2-6,String(i+1),{'text-anchor':'middle','font-size':10,fill:'#555'},g24)});
-el('path',{d:`M${TXS[0]+TW2/2} ${TT2}V${SY-16}M${TXS[0]+TW2/2} ${TB2}v8H${TXS[1]+TW2/2}V${TB2}M${TXS[1]+TW2/2} ${TT2}v-8H${TXS[2]+TW2/2}V${TT2}M${TXS[2]+TW2/2} ${TB2}v12H${SX+SW+14}`,fill:'none',stroke:'#555','stroke-width':1},g24);
-tx(TXS[0]+TW2/2,SY-20,'MCH',{'text-anchor':'middle','font-size':11,fill:'#444'},g24);tx(SX+SW+4,TB2+28,'toluene + H₂',{'text-anchor':'start','font-size':11,fill:'#444'},g24);
-const PP=[[TXS[0]+10,SY-14],[TXS[0]+10,TB2+8],[TXS[1]+10,TB2+8],[TXS[1]+10,TT2-8],[TXS[2]+10,TT2-8],[TXS[2]+10,TB2+12],[SX+SW+14,TB2+12]];
+TXS.forEach((x,i)=>tx(x+TW2/2,TB2-7,String(i+1),{'text-anchor':'middle','font-size':10,fill:'#555'},g24));
+tx(59,26,'MCH',{'text-anchor':'middle','font-size':11,fill:'#444'},g24);tx(168,202,'toluene + H₂',{'text-anchor':'start','font-size':11,fill:'#444'},g24);
+const PP=[[59,33],[59.4,184.5],[93.5,184.5],[93.5,69.2],[127.9,69.2],[127.6,186.7],[184.5,186.7]];
 const segL=PP.slice(1).map((p,i)=>Math.hypot(p[0]-PP[i][0],p[1]-PP[i][1])),totL=segL.reduce((a,b)=>a+b,0);
 const ppos=u=>{let d=u*totL;for(let i=0;i<segL.length;i++){if(d<=segL[i]){const f=d/segL[i];return [PP[i][0]+(PP[i+1][0]-PP[i][0])*f,PP[i][1]+(PP[i+1][1]-PP[i][1])*f]}d-=segL[i]}return PP[PP.length-1]};
 const m24=[...Array(14)].map((_,j)=>({j,c:el('circle',{r:2.4,'stroke-width':.7},g24)}));
@@ -107,8 +104,8 @@ function draw24(a){const k=a<SEC24[0]?0:1,f=k==0?a/SEC24[0]:(a-SEC24[0])/SEC24[1
   if(ph<.55){const u=ph/.55;v.setAttribute('cx',x0+(w+s2*2.5-x0)*u*u);v.setAttribute('cy',BTL-2+(yw-BTL+2)*u);v.setAttribute('opacity',.95);g.setAttribute('opacity',0)}
   else if(ph<.68){v.setAttribute('cx',w+s2*2.5);v.setAttribute('cy',yw);v.setAttribute('opacity',0);g.setAttribute('cx',w);g.setAttribute('cy',yw);g.setAttribute('opacity',(0.9*Math.sin(Math.PI*(ph-.55)/.13)).toFixed(2))}
   else{v.setAttribute('opacity',0);g.setAttribute('opacity',0)}});
- {const q=0.55+0.45*Math.sin(clk*5);coilGlow.setAttribute('opacity',(0.25+0.35*q).toFixed(2));coilCore.setAttribute('stroke',q>0.5?'#ffe3a0':'#ffbf5a');sparks.forEach((sp,j)=>{const ph=(clk*0.8+j/8)%1;sp.setAttribute('cx',SX+20+j*(SW-40)/7+3*Math.sin(clk*3+j));sp.setAttribute('cy',BTL+16-ph*18);sp.setAttribute('opacity',(0.8*(1-ph)).toFixed(2))})}
- flames.forEach((F,i)=>{const yb=SY+SH+22,h=16+4*Math.sin(clk*11+i*1.9)+2.5*Math.sin(clk*17+i),w=7+0.8*Math.sin(clk*13+i*2.3);F.o.setAttribute('d',flame(F.x,yb,w,h));F.m.setAttribute('d',flame(F.x,yb,w*0.6,h*0.62));F.b.setAttribute('d',flame(F.x,yb,w*0.55,h*0.25))});bglow.setAttribute('opacity',(0.75+0.25*Math.sin(clk*7)).toFixed(2));
+ {const q=0.55+0.45*Math.sin(clk*5);coilGlow.setAttribute('opacity',(0.25+0.45*q).toFixed(2));sparks.forEach((sp,j)=>{const ph=(clk*0.8+j/8)%1;sp.setAttribute('cx',CX0+6+j*(CX1-CX0-12)/7+3*Math.sin(clk*3+j));sp.setAttribute('cy',CY-2-ph*18);sp.setAttribute('opacity',(0.8*(1-ph)).toFixed(2))})}
+ flames.forEach((F,i)=>{const yb=BY,h=9+2.5*Math.sin(clk*11+i*1.9)+1.5*Math.sin(clk*17+i),w=4.6+0.5*Math.sin(clk*13+i*2.3);F.o.setAttribute('d',flame(F.x,yb,w,h));F.m.setAttribute('d',flame(F.x,yb,w*0.6,h*0.62));F.b.setAttribute('d',flame(F.x,yb,w*0.55,h*0.25))});bglow.setAttribute('opacity',(0.75+0.25*Math.sin(clk*7)).toFixed(2));
  r1.setAttribute('opacity',k==0?Math.min(1,f*3):Math.max(0,1-f*4));r2.setAttribute('opacity',k==1?Math.min(1,f*4):0);
  [...r1.childNodes].forEach((n,i)=>n.setAttribute('opacity',k==0?Math.min(1,Math.max(0,f*4-Math.floor(i/2)*0.8)):1));
  if(k==1)ebar.forEach((b,i)=>{const p=Math.min(1,Math.max(0,f*2.2-i*0.35)),p2=p*p*(3-2*p),h=Math.abs(b.e[2])*BS*p2;b.r.setAttribute('height',h);b.r.setAttribute('y',b.e[2]<0?BZ:BZ-h);b.v.setAttribute('x',+b.r.getAttribute('x')+15);b.v.setAttribute('y',b.e[2]<0?BZ+h+14:BZ-h-5);b.v.textContent=p>.95?(b.e[2]>0?'+':'−')+Math.abs(b.e[2]).toFixed(0)+'%':''});
@@ -124,7 +121,7 @@ function draw(t){
  CH.forEach((q,j)=>bars[j].style.width=(t>=q[1]?100:t<=q[0]?0:(t-q[0])/(q[1]-q[0])*100)+'%');
  const m=Math.floor(t),s=Math.round((t-m)*60);month.textContent=m+' min';
  const dpm=(val('high',t)+val('mid',t)+val('low',t))/3;
- ch.setAttribute('fill',col(dpm));ch.setAttribute('fill-opacity',.45);pool.setAttribute('fill',col(val('low',t)));
+ ch.setAttribute('fill',col(dpm));pool.setAttribute('fill',col(val('low',t)));
  legIn.setAttribute('fill',col(val('inlet',t)));legOut.setAttribute('fill',col(val('outlet',t)));
  line.setAttribute('d',path('inlet',t));dot.setAttribute('cx',sx(t));dot.setAttribute('cy',sy(val('inlet',t)));
  ghost.setAttribute('d',path('low',t));const go=t>=134.5?Math.min(1,(t-134.5)/2):0;ghost.setAttribute('opacity',go);ghostLab.setAttribute('opacity',go);
@@ -135,10 +132,10 @@ function draw(t){
   m.c.setAttribute('cx',x);m.c.setAttribute('cy',y);
   if(!out){m.c.setAttribute('fill',isW?'#7fb2e5':'#1f3a68');m.c.setAttribute('stroke','#fff');m.c.setAttribute('stroke-width',.7);m.c.setAttribute('r',isW?2:2.6)}
   else{m.c.setAttribute('fill',isW?'#fff':'#5f6470');m.c.setAttribute('stroke',isW?'#1f3a68':'#fff');m.c.setAttribute('stroke-width',.7);m.c.setAttribute('r',isW?1.8:2.4)}});
- const walls=[lx,lx+lw,rx2,rx2+lw],sides=[-1,1,-1,1],poolTop=Y+H-34;
+ const walls=[lx,lx+lw,rx2,rx2+lw],sides=[-1,1,-1,1],poolTop=poolY;
  bubs.forEach((b,j)=>{const g=glows[j];if(!boil){b.setAttribute('opacity',0);g.setAttribute('opacity',0);return}
   const ph=((t-134.5)*0.42+j/NB)%1,w=walls[j%4],sd=sides[j%4];
-  const x0=w+sd*(7+(j%3)*5),yw=Y+20+((j*53)%(bt-Y-30)),xw=w+sd*2.5;
+  const x0=w+sd*(7+(j%3)*5),yw=lidY+4+((j*53)%(bt-lidY-14)),xw=w+sd*2.5;
   if(ph<.5){const u=ph/.5,e=u*u*(3-2*u);b.setAttribute('cx',lerp(x0,xw,e));b.setAttribute('cy',lerp(poolTop-2,yw,u));b.setAttribute('r',2.3);b.setAttribute('fill','#fff');b.setAttribute('stroke','#9aa0aa');b.setAttribute('stroke-width',.5);b.setAttribute('opacity',(boil*.9).toFixed(2));g.setAttribute('opacity',0)}
   else if(ph<.62){const u=(ph-.5)/.12;b.setAttribute('cx',xw);b.setAttribute('cy',yw);b.setAttribute('r',2.3-0.6*u);b.setAttribute('stroke','none');b.setAttribute('fill','#8a4a18');b.setAttribute('opacity',boil);g.setAttribute('cx',w);g.setAttribute('cy',yw);g.setAttribute('opacity',(boil*0.9*Math.sin(Math.PI*u)).toFixed(2))}
   else{const u=(ph-.62)/.38;b.setAttribute('cx',xw);b.setAttribute('cy',lerp(yw,Math.min(bt,poolTop),u*u));b.setAttribute('r',1.7);b.setAttribute('stroke','none');b.setAttribute('fill','#8a4a18');b.setAttribute('opacity',(boil*(1-u*.6)).toFixed(2));g.setAttribute('opacity',0)}
