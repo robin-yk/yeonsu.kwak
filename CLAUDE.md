@@ -44,7 +44,7 @@ The workflows that only made sense for the template project itself (`release.yml
 
 ## Research cards
 
-Each card on the Research page is its own page, `assets/research/<card>.html`, embedded as an iframe by `_pages/projects.md`; `assets/research/cards.css` sizes them after junhoyoon.com's project cards. A card's figure frame (viewBox, plots, caption, chapters, seek bar) stays as it is. Only the apparatus picture is replaced, by a three.js render made in `research-source/` and saved as WebP next to the card. The rules for those renders are in `research-source/README.md`: real 3D with Fresnel glass, environment lighting, contact shadows and emissive glow; labels and anything animated stay in the SVG; render at three times the size and judge the result on the card's background.
+Each card on the Research page is its own page, `assets/research/<card>.html`, embedded as an iframe by `_pages/projects.md`; `assets/research/cards.css` sizes them after junhoyoon.com's project cards. A card's figure frame (viewBox, plots, caption, chapters, seek bar) stays as it is. Only the apparatus picture is replaced, by a three.js render made in `research-source/` and saved as WebP next to the card. The rules for those renders are in `research-source/README.md`: real 3D with Fresnel glass, environment lighting, contact shadows and emissive glow; labels, anything animated and any colour that encodes data stay in the SVG (data colours tint the render through masks); render at three times the size and judge the result on the card's background.
 
 ## Content accuracy
 
