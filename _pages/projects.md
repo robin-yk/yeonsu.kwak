@@ -30,19 +30,19 @@ body:has(.rc-list) {
 }
 .post:has(.rc-list) {
   display: grid;
-  grid-template-columns: minmax(100px, 1fr) minmax(0, 660px);
-  gap: 32px;
-  max-width: 850px;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  column-gap: 3rem;
+  max-width: 52rem;
   margin: clamp(24px, 7vw, 90px) auto 0;
 }
 .post:has(.rc-list) .post-title {
-  font: 600 13px/1.4 system-ui, sans-serif;
-  letter-spacing: .09em;
+  font: 600 12px/1.4 system-ui, sans-serif;
+  letter-spacing: .14em;
   text-transform: uppercase;
-  color: #5e636b;
+  color: #676c77;
   margin: 0;
 }
-.rc-list { display: grid; gap: 14px; }
+.rc-list { display: grid; gap: 16px; }
 .rc-nav {
   position: sticky;
   top: var(--global-navbar-height, 58px);
