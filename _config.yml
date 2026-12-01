@@ -218,6 +218,7 @@ exclude:
   - bin/
   - CLAUDE.md
   - cv-source/
+  - research-source/
   - Dockerfile
   - docker-compose.yml
   - docker-compose-slim.yml

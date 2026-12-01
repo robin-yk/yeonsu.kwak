@@ -1,0 +1,265 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: transparent;
+        overflow: hidden;
+      }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }
+    </script>
+  </head>
+  <body>
+    <script type="module">
+      import * as THREE from "three";
+      import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+      const q = new URLSearchParams(location.search);
+      const STATE = q.get("state") || "mw",
+        W = +(q.get("w") || 1020),
+        H = +(q.get("h") || 400);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(1);
+      renderer.setSize(W, H);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.setClearColor(0x000000, 0);
+      document.body.appendChild(renderer.domElement);
+      const scene = new THREE.Scene();
+      scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+      const camera = new THREE.PerspectiveCamera(+(q.get("fov") || 22), W / H, 0.1, 100);
+      camera.position.set(+(q.get("cx") || 0.4), +(q.get("cy") || 2.6), +(q.get("cz") || 11));
+      camera.lookAt(+(q.get("lx") || 0.3), +(q.get("ly") || 0.35), 0);
+
+      const key = new THREE.DirectionalLight(0xffffff, 1.9);
+      key.position.set(-3, 8, 6);
+      scene.add(key);
+      const fill = new THREE.DirectionalLight(0xdfe8ff, 0.5);
+      fill.position.set(5, 2, 4);
+      scene.add(fill);
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xcfd6df, 0.5));
+      const rig = new THREE.Group();
+      rig.rotation.y = +(q.get("ry") || 0.3);
+      scene.add(rig);
+      const alongX = (o) => {
+        o.rotation.z = Math.PI / 2;
+        return o;
+      };
+      const canvasTex = (w, h, draw) => {
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        draw(c.getContext("2d"), w, h);
+        const t = new THREE.CanvasTexture(c);
+        t.colorSpace = THREE.SRGBColorSpace;
+        return t;
+      };
+      /* glass as illustrators draw it: clear where you look straight through, denser and darker toward the silhouette */
+      function glassy(color, minA, maxA, power, edge) {
+        const m = new THREE.MeshPhysicalMaterial({
+          color,
+          roughness: 0.06,
+          transparent: true,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          envMapIntensity: 1.35,
+          clearcoat: 1,
+          clearcoatRoughness: 0.04,
+        });
+        m.onBeforeCompile = (sh) => {
+          sh.fragmentShader = sh.fragmentShader.replace(
+            "#include <opaque_fragment>",
+            `#include <opaque_fragment>
+    { float fr = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), ${power.toFixed(2)});
+      gl_FragColor.a = mix(${minA.toFixed(3)}, ${maxA.toFixed(3)}, fr);
+      gl_FragColor.rgb *= mix(1.0, ${(1 - edge).toFixed(3)}, fr); }`
+          );
+        };
+        return m;
+      }
+      /* soft contact shadow on the floor */
+      const shTex = canvasTex(512, 256, (g, w, h) => {
+        const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+        r.addColorStop(0, "rgba(30,40,55,0.30)");
+        r.addColorStop(0.55, "rgba(30,40,55,0.10)");
+        r.addColorStop(1, "rgba(30,40,55,0)");
+        g.fillStyle = r;
+        g.fillRect(0, 0, w, h);
+      });
+      const shadow = (x, len, wid, a) => {
+        const m = new THREE.Mesh(
+          new THREE.PlaneGeometry(len, wid),
+          new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false, opacity: a })
+        );
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(x, GY, 0);
+        rig.add(m);
+      };
+
+      /* quartz tube, open at both ends */
+      const TL = 7.4,
+        TR = +(q.get("tr") || 0.34),
+        TW = (0.035 * TR) / 0.34 + 0.01,
+        CAVX = +(q.get("cavx") || 0.85),
+        FURN = STATE === "furnace",
+        CR = +(q.get("cr") || 1.0),
+        CL = +(q.get("cl") || 2.3),
+        GY = +(q.get("gy") || -1.3);
+      shadow(0, TL * 1.05, TR * 3.2, FURN ? 0.9 : 0.55);
+      const tubeM = glassy(0xe3e9f0, 0.07, 0.72, 2.2, 0.46);
+      rig.add(alongX(new THREE.Mesh(new THREE.CylinderGeometry(TR, TR, TL, 160, 1, true), tubeM)));
+      rig.add(alongX(new THREE.Mesh(new THREE.CylinderGeometry(TR - TW, TR - TW, TL, 160, 1, true), glassy(0xdfe6ee, 0.02, 0.35, 2.4, 0.25))));
+      const rimMat = new THREE.MeshStandardMaterial({ color: 0xd9e0e8, roughness: 0.25 });
+      for (const s of [-1, 1]) {
+        const r = new THREE.Mesh(new THREE.RingGeometry(TR - TW, TR, 160), rimMat);
+        r.rotation.y = Math.PI / 2;
+        r.position.x = (s * TL) / 2;
+        rig.add(r);
+      }
+
+      /* packed monolith: catalyst grains, glowing only where the power goes */
+      const grains = (hot) =>
+        canvasTex(1024, 640, (g, w, h) => {
+          g.fillStyle = hot ? "#8a5b40" : "#a6a8ae";
+          g.fillRect(0, 0, w, h);
+          let s = 7;
+          const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+          const pal = hot ? ["#5e3422", "#d98a4e", "#3f2a22", "#ffd2a0", "#b05a2c"] : ["#7d8088", "#d6d8dd", "#5d6068", "#eeeff2", "#9a9da5"];
+          for (let i = 0; i < 9000; i++) {
+            const x = rnd() * w,
+              y = rnd() * h,
+              r = 3 + rnd() * 6;
+            g.fillStyle = pal[Math.floor(rnd() * pal.length)];
+            g.beginPath();
+            g.arc(x, y, r, 0, 7);
+            g.fill();
+            g.fillStyle = "rgba(255,255,255,0.35)";
+            g.beginPath();
+            g.arc(x - r * 0.3, y - r * 0.3, r * 0.35, 0, 7);
+            g.fill();
+          }
+        });
+      const ML = +(q.get("ml") || 1.3),
+        MR = TR - TW - 0.012,
+        monoHot = STATE === "mw" || FURN;
+      const hotG = grains(true),
+        monoMat = new THREE.MeshStandardMaterial({ map: monoHot ? hotG : grains(false), roughness: 0.9 });
+      if (monoHot) {
+        monoMat.emissive = new THREE.Color(0xffffff);
+        monoMat.emissiveMap = hotG;
+        monoMat.emissiveIntensity = 0.55;
+      }
+      const faceMat = monoMat.clone();
+      if (monoHot) faceMat.emissiveIntensity = 0.35;
+      const mono = alongX(new THREE.Mesh(new THREE.CylinderGeometry(MR, MR, ML, 128), monoMat));
+      mono.position.x = CAVX;
+      rig.add(mono);
+      for (const s of [-1, 1]) {
+        const f = new THREE.Mesh(new THREE.CircleGeometry(MR, 96), faceMat);
+        f.rotation.y = (s * Math.PI) / 2;
+        f.position.x = CAVX + (s * ML) / 2;
+        rig.add(f);
+      }
+      const glowTex = canvasTex(256, 256, (g, w) => {
+        const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+        r.addColorStop(0, "rgba(255,150,70,0.85)");
+        r.addColorStop(0.35, "rgba(255,110,40,0.35)");
+        r.addColorStop(1, "rgba(255,90,30,0)");
+        g.fillStyle = r;
+        g.fillRect(0, 0, w, w);
+      });
+      const glow = (x, sx, sy, a) => {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, opacity: a }));
+        sp.scale.set(sx, sy, 1);
+        sp.position.set(x, 0, 0);
+        rig.add(sp);
+      };
+      if (STATE === "mw") glow(CAVX, ML * 2.5, MR * 6.5, 0.75);
+      if (STATE === "mw") {
+        /* microwave cavity: a translucent drum around the bed, the tube through its end plates */
+        const drum = alongX(new THREE.Mesh(new THREE.CylinderGeometry(CR, CR, CL, 200, 1, true), glassy(0x9dbbe6, 0.1, 0.62, 2.0, 0.18)));
+        drum.position.x = CAVX;
+        rig.add(drum);
+        const capM = new THREE.MeshPhysicalMaterial({
+          color: 0xb6cdee,
+          roughness: 0.35,
+          transparent: true,
+          opacity: 0.32,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        });
+        for (const s of [-1, 1]) {
+          const c = new THREE.Mesh(new THREE.RingGeometry(TR + 0.035, CR, 200), capM);
+          c.rotation.y = Math.PI / 2;
+          c.position.x = CAVX + (s * CL) / 2;
+          rig.add(c);
+          const edge = new THREE.Mesh(
+            new THREE.TorusGeometry(CR, 0.012, 8, 200),
+            new THREE.MeshStandardMaterial({ color: 0x7f9fcc, roughness: 0.4 })
+          );
+          edge.rotation.y = Math.PI / 2;
+          edge.position.x = CAVX + (s * CL) / 2;
+          rig.add(edge);
+        }
+        shadow(CAVX, CL * 1.25, CR * 2.6, 0.75);
+        /* microwaves arriving from above */
+        const red = new THREE.MeshStandardMaterial({ color: 0xd8432a, roughness: 0.45, emissive: 0x6a160a, emissiveIntensity: 0.7 });
+        const Y0 = +(q.get("wy") || 2.0),
+          WL = +(q.get("wl") || 0.85),
+          WS = +(q.get("ws") || 0.4);
+        class Wave extends THREE.Curve {
+          constructor(x) {
+            super();
+            this.x = x;
+          }
+          getPoint(t, v = new THREE.Vector3()) {
+            return v.set(this.x + 0.06 * Math.sin(t * Math.PI * 2.5), Y0 - t * WL, 0.2);
+          }
+        }
+        for (const dx of [-WS, 0, WS]) {
+          rig.add(new THREE.Mesh(new THREE.TubeGeometry(new Wave(CAVX + dx), 96, 0.024, 12, false), red));
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.16, 24), red);
+          cone.position.set(CAVX + dx, Y0 - WL - 0.065, 0.2);
+          cone.rotation.x = Math.PI;
+          rig.add(cone);
+        }
+      }
+      if (FURN) {
+        /* furnace: a translucent red box around most of the tube; the whole tube runs hot */
+        const FB = +(q.get("fb") || 1.6),
+          box = new THREE.Mesh(
+            new THREE.BoxGeometry(TL * 0.84, FB, FB),
+            new THREE.MeshPhysicalMaterial({
+              color: 0xe5644f,
+              roughness: 0.4,
+              transparent: true,
+              opacity: 0.26,
+              side: THREE.DoubleSide,
+              depthWrite: false,
+            })
+          );
+        rig.add(box);
+        const edges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(box.geometry),
+          new THREE.LineBasicMaterial({ color: 0xc9503e, transparent: true, opacity: 0.55 })
+        );
+        rig.add(edges);
+        glow(0, TL * 0.95, FB * 0.95, 0.55);
+      }
+      renderer.render(scene, camera);
+      window.__png = renderer.domElement.toDataURL("image/png");
+      window.__proj = (x, y, z) => {
+        const v = new THREE.Vector3(x, y, z).applyMatrix4(rig.matrixWorld).project(camera);
+        return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H];
+      };
+      window.__done = true;
+    </script>
+  </body>
+</html>
