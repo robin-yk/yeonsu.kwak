@@ -25,29 +25,12 @@ const lerp=(a,b,f)=>a+(b-a)*f,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=u=>{u=
 const X0=-20,X1=10,PX=30,PW=355,sx=x=>PX+(x-X0)/(X1-X0)*PW;
 const xEnd=m=>D[m][D[m].length-1][0];
 const prof=(m,x)=>{const p=D[m];if(x<=p[0][0])return m=='CH'?20:p[0][1];for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];if(x<=b[0])return b[0]==a[0]?b[1]:lerp(a[1],b[1],(x-a[0])/(b[0]-a[0]))}return p[p.length-1][1]};
-const col=T=>{const u=clamp((T-20)/700,0,1),s=[[232,234,239],[240,196,120],[196,70,50]];const i=u<.5?0:1,f=u<.5?u*2:u*2-1;return 'rgb('+s[i].map((v,j)=>Math.round(lerp(v,s[i+1][j],f))).join(',')+')'};
-/* reactor: quartz tube, SiC monolith with PtSn pellets at 0-1.5 cm */
-const TY=52,TH=22,defs=el('defs',{}),grad=el('linearGradient',{id:'tg',x1:sx(X0),x2:sx(X1),y1:0,y2:0,gradientUnits:'userSpaceOnUse'},defs);
-const stops=[...Array(61)].map((_,i)=>el('stop',{offset:i/60},grad));
-const furnace=el('rect',{x:sx(-20),y:TY-14,width:sx(10)-sx(-20),height:TH+28,fill:'none',stroke:'#7a5230','stroke-width':1.6,rx:4,opacity:0});
-/* rectangular waveguide crossing the tube at the bed, with a standing wave */
-const WG={x:sx(-1.2),w:sx(2.7)-sx(-1.2),y:TY-40,h:TH+80};
-const wg=el('g',{opacity:0});el('rect',{x:WG.x,y:WG.y,width:WG.w,height:WG.h,rx:3,fill:'#eef2f8',stroke:A,'stroke-width':1.2},wg);
-const wave=el('path',{fill:'none',stroke:A,'stroke-width':1.3},wg);const wave2=el('path',{fill:'none',stroke:A,'stroke-width':1,opacity:.4},wg);
-tx(WG.x-4,WG.y+10,'2.4 GHz',{'font-size':11,fill:A,'text-anchor':'end'},wg);
-el('rect',{x:sx(X0),y:TY,width:PW,height:TH,fill:'url(#tg)',stroke:'#8a8f99','stroke-width':1,rx:3});
-const BX0=sx(-0.2),BX1=sx(0.65),MX1=sx(1.5);
-el('rect',{x:BX0,y:TY+2,width:BX1-BX0,height:TH-4,fill:'#f4f5f7',stroke:'#9aa0aa','stroke-width':.6});
-let bs=11;const bR=()=>(bs=(bs*16807)%2147483647)/2147483647;
-for(let i=0;i<34;i++){const cat=i%9==0;el('circle',{cx:BX0+2+bR()*(BX1-BX0-4),cy:TY+4+bR()*(TH-8),r:1.3,fill:cat?'#2c2f36':'#c4c8d0'})}
-const sic=el('rect',{x:BX1,y:TY+2,width:MX1-BX1,height:TH-4,fill:'#4a4f5a',rx:1});
-for(let j=1;j<5;j++)el('path',{d:`M${BX1} ${TY+2+j*(TH-4)/5}H${MX1}`,stroke:'#8a8f99','stroke-width':.6});
-/* coke: the packed bed darkens in proportion to the measured coke (700 C, 3 h); in the furnace, specks come from the hot gas */
-const bedOv=el('rect',{x:BX0,y:TY+2,width:BX1-BX0,height:TH-4,fill:'#141416',opacity:0});
-const specks=[...Array(10)].map(()=>el('circle',{r:1.4,fill:'#111',opacity:0}));
-const hotGlow=el('rect',{x:sx(-0.2)-2,y:TY+1,width:sx(1.5)-sx(-0.2)+4,height:TH-2,rx:2,fill:'none',stroke:HOT,'stroke-width':2,opacity:0});
+/* reactor: two 3D renders (microwaves, furnace) on the plot's own x axis, crossfaded by chapter */
+const TY=52,defs=el('defs',{}),pg=el('radialGradient',{id:'pulse'},defs);[[0,'#ffb15e',.9],[.55,HOT,.35],[1,HOT,0]].forEach(([o,c,op])=>el('stop',{offset:o,'stop-color':c,'stop-opacity':op},pg));
+const IMG={MW:el('image',{href:'mw-pdh-mw.webp',x:0,y:0,width:400,height:105,style:'transition:opacity .45s'}),CH:el('image',{href:'mw-pdh-furnace.webp',x:0,y:0,width:400,height:105,style:'opacity:0;transition:opacity .45s'})};
+const pulse=el('ellipse',{cx:277.8,cy:61.6,rx:29,ry:11,fill:'url(#pulse)',opacity:0,style:'mix-blend-mode:screen'});
+const ghz=tx(262,18,'2.4 GHz',{'font-size':11,fill:A,'text-anchor':'end',style:'transition:opacity .45s'});
 tx(sx(X0),TY-20,'C₃H₈ →',{'font-size':11,fill:'#666'});
-const mol=[...Array(16)].map(()=>el('circle',{r:2.1,stroke:'#6b707a','stroke-width':.5}));
 const modeLab=tx(sx(X1),TY-20,'',{'text-anchor':'end','font-size':12,fill:A,'font-weight':600});
 /* lower panel: one plot per chapter */
 const PY=112,PH=125,sy=T=>PY+PH-(T/750)*PH;
@@ -90,16 +73,9 @@ function draw(T){
  sb.forEach((b,j)=>b.style.width=clamp((T-CH[j][0])/(CH[j][1]-CH[j][0]),0,1)*100+'%');
  [gT,gS,gC,gP].forEach(g=>{const idx=GG.indexOf(g),last=GG.lastIndexOf(g);const t0=CH[idx][0],t1=CH[last][1];const fin=idx==0?1:clamp((T-t0)/.4,0,1),fout=last<4?1-clamp((T-t1+.3)/.4,0,1):1;g.setAttribute('opacity',(T>=t0&&T<t1?Math.min(fin,fout):0).toFixed(2));g.style.display=(T>=t0-0.05&&T<t1)?'':'none'});
  /* reactor */
- stops.forEach((s,i)=>{const x=lerp(X0,X1,i/60);s.setAttribute('stop-color',col(tm=='CH'?prof('CH',x):(x<-0.2||x>1.5?60:700)))});
- furnace.setAttribute('opacity',tm=='CH'?1:0);wg.setAttribute('opacity',tm=='MW'?1:0);hotGlow.setAttribute('opacity',tm=='MW'?(0.6+0.4*Math.sin(T*6)).toFixed(2):0);
+ const mwOn=tm=='MW';IMG.MW.style.opacity=mwOn?1:0;IMG.CH.style.opacity=mwOn?0:1;ghz.style.opacity=mwOn?1:0;
+ pulse.setAttribute('opacity',mwOn?(0.35+0.3*Math.sin(T*5)).toFixed(2):0);
  modeLab.textContent=tm=='CH'?'furnace':'microwaves';
- let wd='',wd2='';for(let i=0;i<=40;i++){const y=WG.y+i*WG.h/40,ph=i/40*3*Math.PI;wd+=(i?'L':'M')+(WG.x+WG.w/2+9*Math.sin(ph)*Math.cos(T*5)).toFixed(1)+' '+y.toFixed(1);wd2+=(i?'L':'M')+(WG.x+WG.w/2-9*Math.sin(ph)*Math.cos(T*5)).toFixed(1)+' '+y.toFixed(1)}
- wave.setAttribute('d',wd);wave2.setAttribute('d',wd2);
-
- mol.forEach((g,j)=>{const x=X0+((T*2.2+j*30/16)%30),c3h6=x>1.5;const Tg=tm=='CH'?prof('CH',x):(x>=-0.2&&x<=1.5?650:80);g.setAttribute('cx',sx(x));g.setAttribute('cy',TY+5+((j*7)%12));g.setAttribute('fill',c3h6?'#e58a3a':col(Tg));g.setAttribute('stroke',c3h6?'#b3621f':'#6b707a')});
- {const ck=(tm=='CH'?D.coke.CH:D.coke.MW)/3.781,prog=k==0?f:k==1?f:1;bedOv.setAttribute('opacity',(0.8*ck*prog).toFixed(2));
-  specks.forEach((p,j)=>{if(j>=Math.round(ck*10)||k>1){p.setAttribute('opacity',0);return}const ph=(T*0.9+j*0.13)%1,x0=-0.1+((j*0.37)%0.7),fromGas=tm=='CH';
-   p.setAttribute('cx',sx(x0+(fromGas?0.5*(1-ph):0)));p.setAttribute('cy',fromGas?lerp(TY-2,TY+TH/2,ph):TY+6+((j*5)%10));p.setAttribute('opacity',Math.sin(Math.PI*ph).toFixed(2))})}
  /* chapter panels */
  if(k<=1){const fc=k==0?f:1,fm=k==1?f:0;LT.CH.setAttribute('d',curve('CH',fc));LT.CH.setAttribute('stroke',k==0?A:G);LT.MW.setAttribute('d',fm>0?curve('MW',fm):'');LT.MW.setAttribute('stroke',A);
   LTl.CH.setAttribute('x',sx(-15)+6);LTl.CH.setAttribute('y',sy(prof('CH',-15))+14);LTl.CH.setAttribute('text-anchor','start');LTl.CH.setAttribute('fill',k==0?A:'#9aa0aa');LTl.CH.setAttribute('opacity',fc>=1?1:0);
