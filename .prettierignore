@@ -9,3 +9,8 @@ _data/citations.yml
 # Jekyll shim, not JavaScript: front matter plus one include, so a JS parser
 # chokes on it. The script itself lives in _includes/pubfilter.js and is checked.
 assets/js/pubfilter.js
+# Research cards: each is one self-contained page with its CSS and JS inline,
+# written compact by hand and loaded in an iframe by _pages/projects.md.
+# Prettier reflows the whole file, so the cards are kept as written. To check a
+# card after an edit, open it and step its animation with window.__d(t).
+assets/research/*.html

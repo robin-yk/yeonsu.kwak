@@ -6,4 +6,3 @@ related_posts: false
 ---
 
 Defended my Ph.D. dissertation in Chemical & Biomolecular Engineering at the **University of Delaware**.
-
