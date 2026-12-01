@@ -8,79 +8,125 @@ body{font-family:Helvetica,Arial,sans-serif;background:#fff;margin:0 auto;max-wi
 .meta{margin-top:auto!important;color:#777!important;font-size:14px!important;padding-top:24px}
 .fig{background:#f4f5f8;padding:14px 14px 10px;cursor:pointer}
 .links{border-top:1px solid #e9eaee;padding:12px 26px;font-size:14px}.links a{color:#1f3a68;text-decoration:none;font-weight:500}
-svg text{font-family:Helvetica,Arial,sans-serif}.cap{transition:opacity .3s}
+svg text{font-family:inherit}.capx{margin:6px 0 0;min-height:2.7em;text-align:center;font-size:14px;line-height:1.35;color:#1d1f23;transition:opacity .3s}.cap{transition:opacity .3s}
 .seek{display:flex;gap:4px;margin-top:6px}.seek div{height:3px;background:#d5d8de;border-radius:2px;position:relative;overflow:hidden}.seek i{position:absolute;left:0;top:0;bottom:0;background:#4a4f5a;width:0}
 .seek{cursor:pointer;padding:6px 0}/*jy*/.card{font-family:system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}.txt{padding:24px 22px!important}.txt h3{font-size:24px!important;font-weight:600!important;line-height:1.1;color:#15171c;letter-spacing:-.01em}.txt p{font-size:15px!important;color:#464a54!important;line-height:1.45}.links a{font-weight:550!important}.fig{background:#f3f5f8!important}.card{border-color:#e3e6ea!important}@media(max-width:640px){.row{grid-template-columns:1fr!important}.fig{order:-1}}/*ov*/.txt{padding:28px 32px!important}.txt h3{font-size:22px!important}.seek{opacity:0;transition:opacity .3s}.fig.on .seek{opacity:1}.hl{color:#1f6f4a!important;font-weight:550;margin-top:4px!important;padding-top:0!important}.links a::before{content:'';display:inline-block;width:11px;height:13px;margin-right:6px;vertical-align:-2px;border:1.4px solid currentColor;border-radius:2px;box-sizing:border-box}/*sz*/.fig svg{max-width:420px;margin:0 auto}.fig .seek{max-width:420px;margin-left:auto;margin-right:auto}/*home*/body{background:#fff!important}.card{border:1px solid rgba(0,0,0,.1)!important;border-radius:10px!important;box-shadow:none}.fig{background:#fff!important;border-left:1px solid rgba(0,0,0,.06)}.links{border-top:1px solid rgba(0,0,0,.08)!important}@media(max-width:640px){.fig{border-left:0;border-bottom:1px solid rgba(0,0,0,.06)}}/*frame*/.card{border:0!important;border-radius:0!important}/*fit*/@media(min-width:641px){.row{grid-template-columns:minmax(240px,0.8fr) 1.5fr!important}}.fig svg{max-width:520px!important}.fig .seek{max-width:520px!important}.fig{display:flex;flex-direction:column;justify-content:center}</style>
 <link rel="stylesheet" href="cards.css">
 <div class=card><div class=row>
 <div class=txt><h3>MW-assisted PDH</h3><p>Microwave-assisted, performance-advantaged electrification of propane dehydrogenation</p><p class=meta><i>Science Advances</i> 2023</p></div>
-<div class=fig id=fig><svg id=v viewBox="0 0 400 290" role="img" aria-label="Microwaves heat a SiC monolith and PtSn catalyst while the gas stays cool. Compared with a furnace, propylene selectivity stays high at 700 degrees, coke is lower, and Pt-Sn particles sinter less."></svg><div class=seek id=seek></div></div></div>
+<div class=fig id=fig><svg id=v viewBox="0 0 340 270" role="img" aria-label="Microwaves heat a SiC monolith and PtSn catalyst while the gas stays cool. Compared with a furnace, propylene selectivity stays high at 700 degrees, coke is lower, and Pt-Sn particles sinter less."></svg><p class=capx id=capx></p><div class=seek id=seek></div></div></div>
 <div class=links><a href="https://doi.org/10.1126/sciadv.adi8219">Paper</a></div></div>
 <script>
 (function(){
-const D={"CH":[[-19.59,20.9],[-18.73,140.8],[-17.49,295.8],[-14.96,570.2],[-12.4,645.5],[-9.86,683.2],[-7.3,690.1],[-4.77,699.0],[-2.23,700.0],[-0.21,695.3],[2.86,700.0],[5.39,699.0],[7.93,701.6]],"LCH":[[-7.58,50.3],[-4.59,130.9],[-3.07,180.6],[-0.59,570.2],[0.05,699.5],[1.47,700.0]],"MW":[[-3.45,28],[-0.77,24],[-0.46,33],[-0.36,58],[-0.31,105],[-0.26,137],[-0.21,229],[-0.11,416],[-0.15,706],[1.4,713],[1.57,651],[1.62,565],[1.72,501],[1.77,449],[1.82,397],[1.92,353],[1.97,304],[2.12,244],[2.33,164],[2.53,108],[2.73,73],[2.94,53],[3.24,37],[3.85,24],[4.71,22.5],[5.06,28]],"coke":{"CH":2.839,"LCH":3.781,"MW":1.064},"coke500":{"CH":1.551,"LCH":0.892,"MW":0.375},"sel":{"MW":[[500,99.46],[600,99.61],[700,96.95],[800,38.27]],"CH":[[500,99.31],[600,98.17],[700,61.18],[800,1.96]]},"psd":{"fresh":3.0,"CH":4.77,"MW":3.65}},NS='http://www.w3.org/2000/svg',svg=document.getElementById('v'),A='#1f3a68',G='#b3b8c1',HOT='#e06a2c';
+const D={"CH":[[-19.59,20.9],[-18.73,140.8],[-17.49,295.8],[-14.96,570.2],[-12.4,645.5],[-9.86,683.2],[-7.3,690.1],[-4.77,699.0],[-2.23,700.0],[-0.21,695.3],[2.86,700.0],[5.39,699.0],[7.93,701.6]],"LCH":[[-7.58,50.3],[-4.59,130.9],[-3.07,180.6],[-0.59,570.2],[0.05,699.5],[1.47,700.0]],"MW":[[-3.45,28],[-0.77,24],[-0.46,33],[-0.36,58],[-0.31,105],[-0.26,137],[-0.21,229],[-0.11,416],[-0.15,706],[1.4,713],[1.57,651],[1.62,565],[1.72,501],[1.77,449],[1.82,397],[1.92,353],[1.97,304],[2.12,244],[2.33,164],[2.53,108],[2.73,73],[2.94,53],[3.24,37],[3.85,24],[4.71,22.5],[5.06,28]],"coke":{"CH":2.839,"LCH":3.781,"MW":1.064},"coke500":{"CH":1.551,"LCH":0.892,"MW":0.375},"sel":{"MW":[[500,99.46],[600,99.61],[700,96.95],[800,38.27]],"CH":[[500,99.31],[600,98.17],[700,61.18],[800,1.96]]},"psd":{"fresh":3.0,"CH":4.77,"MW":3.65}},NS='http://www.w3.org/2000/svg',svg=document.getElementById('v');
+/* One system for the whole figure. At the card's usual width one unit is about one pixel.
+   Three line weights: data 2.6 / 2, objects 1.1, axes and grid 1 / 0.8. Text 11.5-13, caption 15. */
+const A='#1f3a68',G='#a3a9b3',HOT='#e06a2c',RED='#cf4a2e',INK='#1d1f23',INK2='#4f555e',INK3='#737a84',AX='#c4c8cf',GRID='#e2e5ea';
+const SW={main:2.6,sec:2,obj:1.1,axis:1,grid:.8,lead:.9};
 const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
-const tx=(x,y,s,a,p)=>{const e=el('text',Object.assign({x,y,'font-size':13,fill:'#555'},a||{}),p);e.textContent=s;return e};
+const tx=(x,y,s,a,p)=>{const e=el('text',Object.assign({x,y,'font-size':12,fill:INK2},a||{}),p);e.textContent=s;return e};
 const lerp=(a,b,f)=>a+(b-a)*f,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};
-const X0=-20,X1=10,PX=30,PW=355,sx=x=>PX+(x-X0)/(X1-X0)*PW;
+/* the tube shares the temperature plot's x axis, so a position on the tube sits above the same position on the plot */
+const X0=-20,X1=10,PX=40,PW=284,sx=x=>PX+(x-X0)/(X1-X0)*PW;
 const xEnd=m=>D[m][D[m].length-1][0];
 const prof=(m,x)=>{const p=D[m];if(x<=p[0][0])return m=='CH'?20:p[0][1];for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];if(x<=b[0])return b[0]==a[0]?b[1]:lerp(a[1],b[1],(x-a[0])/(b[0]-a[0]))}return p[p.length-1][1]};
 const col=T=>{const u=clamp((T-20)/700,0,1),s=[[232,234,239],[240,196,120],[196,70,50]];const i=u<.5?0:1,f=u<.5?u*2:u*2-1;return 'rgb('+s[i].map((v,j)=>Math.round(lerp(v,s[i+1][j],f))).join(',')+')'};
-/* reactor: quartz tube, SiC monolith with PtSn pellets at 0-1.5 cm */
-const TY=52,TH=22,defs=el('defs',{}),grad=el('linearGradient',{id:'tg',x1:sx(X0),x2:sx(X1),y1:0,y2:0,gradientUnits:'userSpaceOnUse'},defs);
+
+/* ---------- the reactor in 2.5D: a quartz tube lying flat, gas from left to right ---------- */
+const TY=74,TR=11,L=sx(X0),R=sx(X1),defs=el('defs',{});
+const lin=(id,st)=>{const g=el('linearGradient',{id,x1:0,y1:0,x2:0,y2:1},defs);st.forEach(([o,c,op])=>el('stop',{offset:o,'stop-color':c,'stop-opacity':op==null?1:op},g))};
+lin('glass',[[0,'#ffffff',.96],[.25,'#f2f5f9',.92],[.65,'#dfe5ed',.92],[1,'#c8d0db',.96]]);
+lin('cav',[[0,'#eef4fb',.72],[.5,'#d5e2f3',.5],[1,'#bccfe9',.68]]);
+lin('furn',[[0,'#f8d3cc',.6],[1,'#eb9488',.6]]);
+lin('sic',[[0,'#6c727d'],[.45,'#4a4f5a'],[1,'#2f333b']]);
+lin('pel',[[0,'#f5f3ee'],[1,'#d8d4ca']]);
+const grad=el('linearGradient',{id:'tg',x1:L,x2:R,y1:0,y2:0,gradientUnits:'userSpaceOnUse'},defs);
 const stops=[...Array(61)].map((_,i)=>el('stop',{offset:i/60},grad));
-const furnace=el('rect',{x:sx(-20),y:TY-14,width:sx(10)-sx(-20),height:TH+28,fill:'none',stroke:'#7a5230','stroke-width':1.6,rx:4,opacity:0});
-/* rectangular waveguide crossing the tube at the bed, with a standing wave */
-const WG={x:sx(-1.2),w:sx(2.7)-sx(-1.2),y:TY-40,h:TH+80};
-const wg=el('g',{opacity:0});el('rect',{x:WG.x,y:WG.y,width:WG.w,height:WG.h,rx:3,fill:'#eef2f8',stroke:A,'stroke-width':1.2},wg);
-const wave=el('path',{fill:'none',stroke:A,'stroke-width':1.3},wg);const wave2=el('path',{fill:'none',stroke:A,'stroke-width':1,opacity:.4},wg);
-tx(WG.x-4,WG.y+10,'2.4 GHz',{'font-size':11,fill:A,'text-anchor':'end'},wg);
-el('rect',{x:sx(X0),y:TY,width:PW,height:TH,fill:'url(#tg)',stroke:'#8a8f99','stroke-width':1,rx:3});
-const BX0=sx(-0.2),BX1=sx(0.65),MX1=sx(1.5);
-el('rect',{x:BX0,y:TY+2,width:BX1-BX0,height:TH-4,fill:'#f4f5f7',stroke:'#9aa0aa','stroke-width':.6});
+const rg=el('radialGradient',{id:'glow'},defs);[[0,'#ffc27a',.95],[.5,HOT,.5],[1,HOT,0]].forEach(([o,c,op])=>el('stop',{offset:o,'stop-color':c,'stop-opacity':op},rg));
+/* a horizontal cylinder about the tube axis: both ends bulge outward; the near end face is drawn on top */
+const cyl=(x0,x1,r,e)=>`M${x0} ${TY-r}H${x1}a${e} ${r} 0 0 1 0 ${2*r}H${x0}a${e} ${r} 0 0 1 0 ${-2*r}Z`;
+el('path',{d:cyl(L,R,TR,3.5)},el('clipPath',{id:'tube'},defs));
+el('path',{d:cyl(L,R,TR,3.5),fill:'url(#glass)',stroke:'#9aa4b1','stroke-width':SW.obj});
+el('rect',{x:L-4,y:TY-TR,width:R-L+8,height:2*TR,fill:'url(#tg)','clip-path':'url(#tube)',style:'mix-blend-mode:multiply',opacity:.85});
+const mol=[...Array(16)].map(()=>el('circle',{r:2.3,'stroke-width':.6}));
+/* the bed: PtSn pellets, then the SiC monolith */
+const BX0=sx(-0.2),BX1=sx(0.65),MX1=sx(1.5),BR=8.5;
+el('path',{d:cyl(BX0,BX1,BR,2.6),fill:'url(#pel)',stroke:'#9b978e','stroke-width':.8});
 let bs=11;const bR=()=>(bs=(bs*16807)%2147483647)/2147483647;
-for(let i=0;i<34;i++){const cat=i%9==0;el('circle',{cx:BX0+2+bR()*(BX1-BX0-4),cy:TY+4+bR()*(TH-8),r:1.3,fill:cat?'#2c2f36':'#c4c8d0'})}
-const sic=el('rect',{x:BX1,y:TY+2,width:MX1-BX1,height:TH-4,fill:'#4a4f5a',rx:1});
-for(let j=1;j<5;j++)el('path',{d:`M${BX1} ${TY+2+j*(TH-4)/5}H${MX1}`,stroke:'#8a8f99','stroke-width':.6});
-/* coke: the packed bed darkens in proportion to the measured coke (700 C, 3 h); in the furnace, specks come from the hot gas */
-const bedOv=el('rect',{x:BX0,y:TY+2,width:BX1-BX0,height:TH-4,fill:'#141416',opacity:0});
-const specks=[...Array(10)].map(()=>el('circle',{r:1.4,fill:'#111',opacity:0}));
-const hotGlow=el('rect',{x:sx(-0.2)-2,y:TY+1,width:sx(1.5)-sx(-0.2)+4,height:TH-2,rx:2,fill:'none',stroke:HOT,'stroke-width':2,opacity:0});
-tx(sx(X0),TY-20,'C₃H₈ →',{'font-size':11,fill:'#666'});
-const mol=[...Array(16)].map(()=>el('circle',{r:2.1,stroke:'#6b707a','stroke-width':.5}));
-const modeLab=tx(sx(X1),TY-20,'',{'text-anchor':'end','font-size':12,fill:A,'font-weight':600});
-/* lower panel: one plot per chapter */
-const PY=112,PH=125,sy=T=>PY+PH-(T/750)*PH;
+for(let i=0;i<22;i++){const cat=i%6==0;el('circle',{cx:BX0+1.5+bR()*(BX1-BX0-1),cy:TY-BR+2.5+bR()*(2*BR-5),r:cat?1:1.2,fill:cat?'#2c2f36':'#bdb8ae'})}
+el('path',{d:cyl(BX1,MX1,BR,2.6),fill:'url(#sic)',stroke:'#2b2f36','stroke-width':.8});
+for(let j=1;j<4;j++)el('path',{d:`M${BX1+1.5} ${TY-BR+j*2*BR/4}H${MX1}`,stroke:'#8a909b','stroke-width':.6});
+const bedOv=el('path',{d:cyl(BX0,BX1,BR,2.6),fill:'#141416',opacity:0});
+el('ellipse',{cx:BX0,cy:TY,rx:2.6,ry:BR,fill:'#e6e2d8',stroke:'#9b978e','stroke-width':.8});
+const specks=[...Array(10)].map(()=>el('circle',{r:1.3,fill:'#111',opacity:0}));
+/* glass: a highlight along the top, a darker line along the bottom, and the open inlet */
+el('path',{d:`M${L+6} ${TY-TR+3.2}H${R-4}`,stroke:'#fff','stroke-width':2,'stroke-linecap':'round',opacity:.85});
+el('path',{d:`M${L+6} ${TY+TR-2.5}H${R-4}`,stroke:'#aab3bf','stroke-width':.8,opacity:.6});
+el('ellipse',{cx:L,cy:TY,rx:3.5,ry:TR,fill:'#e2e8ef',stroke:'#9aa4b1','stroke-width':SW.obj});
+tx(L-7,TY+4,'C₃H₈',{'text-anchor':'end'});
+/* microwave cavity around the bed, microwaves arriving from above */
+const CX=(BX0+MX1)/2,CW=24,CR=28,cav=el('g',{opacity:0});
+el('path',{d:cyl(CX-CW,CX+CW,CR,7),fill:'url(#cav)',stroke:'#7f9cc2','stroke-width':SW.obj},cav);
+el('ellipse',{cx:CX-CW,cy:TY,rx:7,ry:CR,fill:'#dbe6f4','fill-opacity':.55,stroke:'#7f9cc2','stroke-width':SW.obj},cav);
+el('path',{d:`M${CX-CW+5} ${TY-CR+4}H${CX+CW-2}`,stroke:'#fff','stroke-width':1.6,'stroke-linecap':'round',opacity:.8},cav);
+tx(CX,TY+CR+15,'MW cavity',{'text-anchor':'middle',fill:INK3},cav);
+const WO=[-12,0,12],WTOP=8,WBOT=TY-CR-5;
+const waves=WO.map(()=>el('path',{fill:'none',stroke:RED,'stroke-width':1.5,'stroke-linecap':'round'},cav));
+WO.forEach(o=>el('path',{d:`M${CX+o-3.2} ${WBOT-4}L${CX+o} ${WBOT+1}L${CX+o+3.2} ${WBOT-4}`,fill:'none',stroke:RED,'stroke-width':1.5,'stroke-linecap':'round','stroke-linejoin':'round'},cav));
+tx(CX+22,20,'MWs, 2.4 GHz',{fill:RED},cav);
+const hotGlow=el('ellipse',{cx:CX,cy:TY,rx:(MX1-BX0)/2+12,ry:BR+10,fill:'url(#glow)',opacity:0});
+/* furnace: a translucent box around the whole tube */
+const fz=el('g',{opacity:0}),F0=L-4,F1=R+4,FT=TY-22,FB=TY+22,dx=8,dy=-7;
+el('path',{d:`M${F0} ${FT}L${F0+dx} ${FT+dy}H${F1+dx}L${F1} ${FT}Z`,fill:'#f7d0c9','fill-opacity':.6,stroke:'#d77568','stroke-width':SW.obj,'stroke-opacity':.75},fz);
+el('path',{d:`M${F1} ${FT}L${F1+dx} ${FT+dy}V${FB+dy}L${F1} ${FB}Z`,fill:'#e48a7e','fill-opacity':.5,stroke:'#d77568','stroke-width':SW.obj,'stroke-opacity':.75},fz);
+el('rect',{x:F0,y:FT,width:F1-F0,height:FB-FT,fill:'url(#furn)',stroke:'#d77568','stroke-width':SW.obj,'stroke-opacity':.75},fz);
+tx(F0+2,FB+14,'furnace',{fill:'#b4473a'},fz);
+
+/* ---------- plots ---------- */
+const PY=150,PH=100,BOT=PY+PH;
 const gT=el('g',{}),gS=el('g',{opacity:0}),gC=el('g',{opacity:0}),gP=el('g',{opacity:0});
-el('rect',{x:PX,y:PY,width:PW,height:PH,fill:'none',stroke:'#b9bdc5','stroke-width':.8},gT);
-el('path',{d:`M${PX} ${sy(700)}h${PW}`,stroke:'#9aa0aa','stroke-width':.8,'stroke-dasharray':'3 3'},gT);
-tx(PX+4,sy(700)+13,'700 °C',{'font-size':11,fill:'#888'},gT);
-tx(PX,PY+PH+15,'−20 cm',{'font-size':11,fill:'#777'},gT);tx(sx(0),PY+PH+15,'0',{'text-anchor':'middle','font-size':11,fill:'#777'},gT);tx(sx(10),PY+PH+15,'10',{'text-anchor':'end','font-size':11,fill:'#777'},gT);
-const LT={CH:el('path',{fill:'none','stroke-width':1.8},gT),MW:el('path',{fill:'none','stroke-width':2.2},gT)};
-const LTl={CH:tx(0,0,'furnace',{'font-size':11},gT),MW:tx(0,0,'microwaves',{'font-size':11},gT)};
+const grid=(g,x0,x1,ys)=>ys.forEach(([y,l])=>{el('path',{d:`M${x0} ${y}H${x1}`,stroke:GRID,'stroke-width':SW.grid},g);tx(x0-6,y+4,l,{'text-anchor':'end',fill:INK3,'font-size':11.5},g)});
+const axisX=(g,x0,x1)=>el('path',{d:`M${x0} ${BOT}H${x1}`,stroke:AX,'stroke-width':SW.axis},g);
+const title=(g,s)=>tx(PX,PY-9,s,{fill:INK2},g);
+const round={'fill':'none','stroke-linejoin':'round','stroke-linecap':'round'};
+/* 1-2: temperature along the tube */
+const sy=T=>BOT-(T/750)*PH;
+title(gT,'temperature along the tube (°C)');
+grid(gT,PX,PX+PW,[[sy(0),'0'],[sy(250),'250'],[sy(500),'500'],[sy(750),'750']]);axisX(gT,PX,PX+PW);
+el('path',{d:`M${PX} ${sy(700)}H${PX+PW}`,stroke:INK3,'stroke-width':SW.lead,'stroke-dasharray':'3 3'},gT);
+tx(PX+PW,sy(700)+14,'700 °C',{'text-anchor':'end',fill:INK3,'font-size':11.5},gT);
+[[-20,'−20'],[-10,'−10'],[0,'0'],[10,'10 cm']].forEach(([x,l],i)=>tx(sx(x),BOT+15,l,{'text-anchor':i==0?'start':i==3?'end':'middle',fill:INK3,'font-size':11.5},gT));
+const LT={CH:el('path',Object.assign({},round),gT),MW:el('path',Object.assign({stroke:A,'stroke-width':SW.main},round),gT)};
+const LTl={CH:tx(sx(-4),sy(700)+16,'furnace',{'text-anchor':'middle','font-size':12.5},gT),MW:tx(sx(2.8),sy(420),'microwaves',{fill:A,'font-size':12.5,'font-weight':600},gT)};
 const curve=(m,f)=>{const p=D[m];let s='';const xe=Math.min(lerp(X0,X1,f),xEnd(m));let first=true;for(let x=X0;x<=xe;x+=0.1){if(m!='CH'&&x<p[0][0])continue;s+=(first?'M':'L')+sx(x).toFixed(1)+' '+sy(prof(m,x)).toFixed(1);first=false}return s};
-/* selectivity vs temperature */
-const SX0=PX+20,SW=PW-40,ssx=T=>SX0+(T-500)/300*SW,ssy=v=>PY+PH-v/100*PH;
-el('rect',{x:PX,y:PY,width:PW,height:PH,fill:'none',stroke:'#b9bdc5','stroke-width':.8},gS);
-tx(PX+4,PY+12,'propylene selectivity (%)',{'font-size':11,fill:'#666'},gS);
-[500,600,700,800].forEach(T=>tx(ssx(T),PY+PH+15,T+' °C',{'text-anchor':'middle','font-size':11,fill:'#777'},gS));
-tx(PX-4,ssy(100)+4,'100',{'text-anchor':'end','font-size':11,fill:'#888'},gS);tx(PX-4,ssy(0)+4,'0',{'text-anchor':'end','font-size':11,fill:'#888'},gS);
-const LS={CH:el('path',{fill:'none',stroke:G,'stroke-width':1.8},gS),MW:el('path',{fill:'none',stroke:A,'stroke-width':2.2},gS)};
-const LSd={CH:el('circle',{r:2.8,fill:G},gS),MW:el('circle',{r:2.8,fill:A},gS)};
-const LSl={CH:tx(0,0,'furnace',{'font-size':11,fill:'#888'},gS),MW:tx(0,0,'microwaves',{'font-size':11,fill:A},gS)};
-const v700=tx(ssx(700)+6,0,'',{'font-size':11,fill:'#555'},gS);
-/* coke bars, 500 and 700 C */
-const BX=PX+30,BY=PY+14,BW=300,LC=96;
-tx(BX,BY+10,'coke after 3 h of PDH (wt%)',{'font-size':13,fill:'#555'},gC);
-const NAME={CH:'furnace',LCH:'heating tape',MW:'microwaves'};
-const cb={};['CH','LCH','MW'].forEach((m,i)=>{const y=BY+22+i*24,c=m=='MW'?A:G;tx(BX,y+15,NAME[m],{'font-size':13,fill:m=='MW'?A:'#777'},gC);
- cb[m]={a:el('rect',{x:BX+LC,y,width:0,height:9,fill:c,opacity:.45,rx:1},gC),b:el('rect',{x:BX+LC,y:y+11,width:0,height:9,fill:c,rx:1},gC),ta:tx(0,y+8,'',{'font-size':11,fill:'#777'},gC),tb:tx(0,y+19,'',{'font-size':11,fill:m=='MW'?A:'#777'},gC)}});
-tx(BX+LC,BY+104,'light: 500 °C   dark: 700 °C',{'font-size':11,fill:'#888'},gC);
-/* particle size after 800 C aging */
-const PCx=[PX+60,PX+178,PX+296],PCy=PY+60,nmR=7;
-const pc=[['fresh',D.psd.fresh,'#c9ced8'],['furnace, 800 °C',D.psd.CH,G],['microwaves, 800 °C',D.psd.MW,A]].map((q,i)=>({q,c:el('circle',{cx:PCx[i],cy:PCy,r:0,fill:q[2],opacity:.9},gP),l:tx(PCx[i],PCy+48,q[0],{'text-anchor':'middle','font-size':11,fill:i==2?A:'#777'},gP),v:tx(PCx[i],PCy+62,'',{'text-anchor':'middle','font-size':11,fill:i==2?A:'#777'},gP)}));
-tx(PX+4,PY+12,'Pt-Sn particle size',{'font-size':11,fill:'#666'},gP);
-const cap=tx(200,284,'',{'text-anchor':'middle',fill:'#222','font-size':15,class:'cap'});
+/* 3: propylene selectivity; series named at their ends, the 700 °C slice called out where the plot is empty */
+const SWD=218,ssx=T=>PX+(T-500)/300*SWD,ssy=v=>BOT-v/100*PH;
+title(gS,'propylene selectivity (%)');
+grid(gS,PX,PX+SWD,[[ssy(0),'0'],[ssy(50),'50'],[ssy(100),'100']]);axisX(gS,PX,PX+SWD);
+el('path',{d:`M${ssx(700)} ${PY}V${BOT}`,stroke:INK3,'stroke-width':SW.lead,'stroke-dasharray':'3 3',opacity:.8},gS);
+[500,600,700,800].forEach(T=>tx(ssx(T),BOT+15,T+' °C',{'text-anchor':'middle',fill:INK3,'font-size':11.5},gS));
+const LS={CH:el('path',Object.assign({stroke:G,'stroke-width':SW.sec},round),gS),MW:el('path',Object.assign({stroke:A,'stroke-width':SW.main},round),gS)};
+const LSd={CH:D.sel.CH.map(()=>el('circle',{r:3,fill:G,stroke:'#fff','stroke-width':1,opacity:0},gS)),MW:D.sel.MW.map(()=>el('circle',{r:3.4,fill:A,stroke:'#fff','stroke-width':1,opacity:0},gS))};
+const endY=m=>ssy(D.sel[m][D.sel[m].length-1][1])+4;
+const LSl={CH:tx(PX+SWD+8,endY('CH'),'furnace',{fill:INK3,'font-size':12.5,opacity:0},gS),MW:tx(PX+SWD+8,endY('MW'),'microwaves',{fill:A,'font-size':12.5,'font-weight':600,opacity:0},gS)};
+const s7=m=>Math.round(D.sel[m].find(q=>q[0]==700)[1]);
+const call=el('g',{opacity:0},gS);
+tx(PX+12,ssy(34),'at 700 °C',{fill:INK3,'font-size':11.5},call);
+const cv=tx(PX+12,ssy(34)+19,'',{},call);
+[[s7('MW')+'%',A,16,700],[' vs ',INK3,12,400],[s7('CH')+'%','#6d737c',16,700]].forEach(([t,c,z,w])=>{const e=el('tspan',{fill:c,'font-size':z,'font-weight':w},cv);e.textContent=t});
+/* 4: coke after 3 h */
+title(gC,'coke after 3 h of PDH (wt%)');
+const BXc=128,K=(330-BXc-30)/3.8,NAME={CH:'furnace',LCH:'heating tape',MW:'microwaves'},cb={};
+['CH','LCH','MW'].forEach((m,i)=>{const y=PY+2+i*30,mw=m=='MW',c=mw?A:'#8f959e';
+ tx(PX,y+14,NAME[m],{fill:mw?A:INK2,'font-size':12.5,'font-weight':mw?600:400},gC);
+ cb[m]={a:el('rect',{x:BXc,y,width:0,height:9,fill:c,opacity:.35,rx:1.5},gC),b:el('rect',{x:BXc,y:y+11,width:0,height:9,fill:c,rx:1.5},gC),
+  ta:tx(0,y+8.5,'',{'font-size':11.5,fill:INK3},gC),tb:tx(0,y+19.5,'',{'font-size':11.5,fill:mw?A:INK2,'font-weight':mw?600:400},gC)}});
+[[.35,'500 °C'],[1,'700 °C']].forEach(([o,l],i)=>{const x=BXc+i*70;el('rect',{x,y:BOT-2,width:12,height:8,fill:'#8f959e',opacity:o,rx:1.5},gC);tx(x+17,BOT+6,l,{fill:INK3,'font-size':11.5},gC)});
+/* 5: particle size after 800 °C aging */
+title(gP,'Pt-Sn particle size, fresh and after 800 °C');
+const PCx=[82,182,282],PCy=PY+38,nmR=6.2;
+const pc=[['fresh',D.psd.fresh,'#c9ced8'],['furnace',D.psd.CH,G],['microwaves',D.psd.MW,A]].map((q,i)=>({q,c:el('circle',{cx:PCx[i],cy:PCy,r:0,fill:q[2],opacity:.9},gP),l:tx(PCx[i],PCy+48,q[0],{'text-anchor':'middle',fill:i==2?A:INK2,'font-weight':i==2?600:400},gP),v:tx(PCx[i],PCy+63,'',{'text-anchor':'middle','font-size':12.5,fill:i==2?A:INK2,'font-weight':600},gP)}));
+const cap=document.getElementById('capx');
 const CH=[[0,4.0,'A furnace heats the whole tube and the gas','CH'],[4.0,8.0,'Microwaves heat only the SiC and the catalyst','MW'],[8.0,12.6,'Cool gas keeps propylene selectivity at 97% at 700 °C','MW'],[12.6,16.6,'Less gas cracking, less coke','MW'],[16.6,20.8,'Pt-Sn particles sinter less under microwaves','MW']];
 const TT=20.8,seek=document.getElementById('seek'),sb=CH.map(c=>{const b=document.createElement('div');b.style.flex=c[1]-c[0];b.appendChild(document.createElement('i'));seek.appendChild(b);return b.firstChild});
 const GG=[gT,gT,gS,gC,gP];let cur='';
@@ -91,24 +137,21 @@ function draw(T){
  [gT,gS,gC,gP].forEach(g=>{const idx=GG.indexOf(g),last=GG.lastIndexOf(g);const t0=CH[idx][0],t1=CH[last][1];const fin=idx==0?1:clamp((T-t0)/.4,0,1),fout=last<4?1-clamp((T-t1+.3)/.4,0,1):1;g.setAttribute('opacity',(T>=t0&&T<t1?Math.min(fin,fout):0).toFixed(2));g.style.display=(T>=t0-0.05&&T<t1)?'':'none'});
  /* reactor */
  stops.forEach((s,i)=>{const x=lerp(X0,X1,i/60);s.setAttribute('stop-color',col(tm=='CH'?prof('CH',x):(x<-0.2||x>1.5?60:700)))});
- furnace.setAttribute('opacity',tm=='CH'?1:0);wg.setAttribute('opacity',tm=='MW'?1:0);hotGlow.setAttribute('opacity',tm=='MW'?(0.6+0.4*Math.sin(T*6)).toFixed(2):0);
- modeLab.textContent=tm=='CH'?'furnace':'microwaves';
- let wd='',wd2='';for(let i=0;i<=40;i++){const y=WG.y+i*WG.h/40,ph=i/40*3*Math.PI;wd+=(i?'L':'M')+(WG.x+WG.w/2+9*Math.sin(ph)*Math.cos(T*5)).toFixed(1)+' '+y.toFixed(1);wd2+=(i?'L':'M')+(WG.x+WG.w/2-9*Math.sin(ph)*Math.cos(T*5)).toFixed(1)+' '+y.toFixed(1)}
- wave.setAttribute('d',wd);wave2.setAttribute('d',wd2);
-
- mol.forEach((g,j)=>{const x=X0+((T*2.2+j*30/16)%30),c3h6=x>1.5;const Tg=tm=='CH'?prof('CH',x):(x>=-0.2&&x<=1.5?650:80);g.setAttribute('cx',sx(x));g.setAttribute('cy',TY+5+((j*7)%12));g.setAttribute('fill',c3h6?'#e58a3a':col(Tg));g.setAttribute('stroke',c3h6?'#b3621f':'#6b707a')});
+ fz.setAttribute('opacity',tm=='CH'?1:0);cav.setAttribute('opacity',tm=='MW'?1:0);
+ hotGlow.setAttribute('opacity',tm=='MW'?(0.55+0.35*Math.sin(T*6)).toFixed(2):0);
+ waves.forEach((w,j)=>{let d='';for(let y=WTOP;y<=WBOT;y++)d+=(y==WTOP?'M':'L')+(CX+WO[j]+2.4*Math.sin(y*0.63-T*9)).toFixed(1)+' '+y;w.setAttribute('d',d)});
+ mol.forEach((g,j)=>{const x=X0+((T*2.2+j*30/16)%30),c3h6=x>1.5;const Tg=tm=='CH'?prof('CH',x):(x>=-0.2&&x<=1.5?650:80);g.setAttribute('cx',sx(x));g.setAttribute('cy',TY-6+((j*7)%13));g.setAttribute('fill',c3h6?'#e58a3a':col(Tg));g.setAttribute('stroke',c3h6?'#b3621f':'#6b707a')});
  {const ck=(tm=='CH'?D.coke.CH:D.coke.MW)/3.781,prog=k==0?f:k==1?f:1;bedOv.setAttribute('opacity',(0.8*ck*prog).toFixed(2));
   specks.forEach((p,j)=>{if(j>=Math.round(ck*10)||k>1){p.setAttribute('opacity',0);return}const ph=(T*0.9+j*0.13)%1,x0=-0.1+((j*0.37)%0.7),fromGas=tm=='CH';
-   p.setAttribute('cx',sx(x0+(fromGas?0.5*(1-ph):0)));p.setAttribute('cy',fromGas?lerp(TY-2,TY+TH/2,ph):TY+6+((j*5)%10));p.setAttribute('opacity',Math.sin(Math.PI*ph).toFixed(2))})}
+   p.setAttribute('cx',sx(x0+(fromGas?0.5*(1-ph):0)));p.setAttribute('cy',fromGas?lerp(TY-TR-2,TY,ph):TY-5+((j*5)%10));p.setAttribute('opacity',Math.sin(Math.PI*ph).toFixed(2))})}
  /* chapter panels */
- if(k<=1){const fc=k==0?f:1,fm=k==1?f:0;LT.CH.setAttribute('d',curve('CH',fc));LT.CH.setAttribute('stroke',k==0?A:G);LT.MW.setAttribute('d',fm>0?curve('MW',fm):'');LT.MW.setAttribute('stroke',A);
-  LTl.CH.setAttribute('x',sx(-15)+6);LTl.CH.setAttribute('y',sy(prof('CH',-15))+14);LTl.CH.setAttribute('text-anchor','start');LTl.CH.setAttribute('fill',k==0?A:'#9aa0aa');LTl.CH.setAttribute('opacity',fc>=1?1:0);
-  LTl.MW.setAttribute('x',sx(2.3)+6);LTl.MW.setAttribute('y',sy(prof('MW',2.3))-2);LTl.MW.setAttribute('fill',A);LTl.MW.setAttribute('opacity',fm>=1?1:0)}
- if(k==2){['CH','MW'].forEach(m=>{const p=D.sel[m],te=500+300*f;let d='';for(let i=0;i<p.length;i++){if(p[i][0]>te){const u=(te-p[i-1][0])/(p[i][0]-p[i-1][0]),v=lerp(p[i-1][1],p[i][1],u);d+='L'+ssx(te).toFixed(1)+' '+ssy(v).toFixed(1);LSd[m].setAttribute('cx',ssx(te));LSd[m].setAttribute('cy',ssy(v));break}d+=(i?'L':'M')+ssx(p[i][0]).toFixed(1)+' '+ssy(p[i][1]).toFixed(1);if(i==p.length-1){LSd[m].setAttribute('cx',ssx(p[i][0]));LSd[m].setAttribute('cy',ssy(p[i][1]))}}
-   LS[m].setAttribute('d',d);const q=p[p.length-1];LSl[m].setAttribute('x',ssx(q[0])-6);LSl[m].setAttribute('y',ssy(q[1])+(m=='MW'?-8:-8));LSl[m].setAttribute('text-anchor','end');LSl[m].setAttribute('opacity',f>=1?1:0)});
-  v700.setAttribute('y',ssy(80));v700.textContent=f>0.7?'700 °C: 97% vs 61%':''}
- if(k==3){const fa=sm(clamp(f/0.5,0,1)),fb=sm(clamp((f-0.4)/0.5,0,1)),K=(BW-LC-34)/3.8;['CH','LCH','MW'].forEach(m=>{const wa=D.coke500[m]*K*fa,wb=D.coke[m]*K*fb;cb[m].a.setAttribute('width',wa);cb[m].b.setAttribute('width',wb);cb[m].ta.setAttribute('x',BX+LC+wa+4);cb[m].tb.setAttribute('x',BX+LC+wb+4);cb[m].ta.textContent=fa>.95?D.coke500[m].toFixed(1):'';cb[m].tb.textContent=fb>.95?D.coke[m].toFixed(1):''})}
- if(k==4){pc.forEach((p,i)=>{const r=nmR*(i==0?p.q[1]:lerp(D.psd.fresh,p.q[1],f));p.c.setAttribute('r',r.toFixed(1));p.v.textContent=(i==0?p.q[1]:lerp(D.psd.fresh,p.q[1],f)).toFixed(i==0?1:2)+' nm'})}
+ if(k<=1){const fc=k==0?f:1,fm=k==1?f:0;LT.CH.setAttribute('d',curve('CH',fc));LT.CH.setAttribute('stroke',k==0?A:G);LT.CH.setAttribute('stroke-width',k==0?SW.main:SW.sec);LT.MW.setAttribute('d',fm>0?curve('MW',fm):'');
+  LTl.CH.setAttribute('fill',k==0?A:INK3);LTl.CH.setAttribute('font-weight',k==0?600:400);LTl.CH.setAttribute('opacity',fc>=1?1:0);LTl.MW.setAttribute('opacity',fm>=1?1:0)}
+ if(k==2){const te=500+300*f;['CH','MW'].forEach(m=>{const p=D.sel[m];let d='';for(let i=0;i<p.length;i++){if(p[i][0]>te){const u=(te-p[i-1][0])/(p[i][0]-p[i-1][0]);d+='L'+ssx(te).toFixed(1)+' '+ssy(lerp(p[i-1][1],p[i][1],u)).toFixed(1);break}d+=(i?'L':'M')+ssx(p[i][0]).toFixed(1)+' '+ssy(p[i][1]).toFixed(1)}
+   LS[m].setAttribute('d',d);LSd[m].forEach((e,i)=>{e.setAttribute('cx',ssx(p[i][0]));e.setAttribute('cy',ssy(p[i][1]));e.setAttribute('opacity',p[i][0]<=te+0.5?1:0)});LSl[m].setAttribute('opacity',f>=1?1:0)});
+  call.setAttribute('opacity',f>0.7?1:0)}
+ if(k==3){const fa=sm(clamp(f/0.5,0,1)),fb=sm(clamp((f-0.4)/0.5,0,1));['CH','LCH','MW'].forEach(m=>{const wa=D.coke500[m]*K*fa,wb=D.coke[m]*K*fb;cb[m].a.setAttribute('width',wa);cb[m].b.setAttribute('width',wb);cb[m].ta.setAttribute('x',BXc+wa+5);cb[m].tb.setAttribute('x',BXc+wb+5);cb[m].ta.textContent=fa>.95?D.coke500[m].toFixed(1):'';cb[m].tb.textContent=fb>.95?D.coke[m].toFixed(1):''})}
+ if(k==4){pc.forEach((p,i)=>{const v=i==0?p.q[1]:lerp(D.psd.fresh,p.q[1],f);p.c.setAttribute('r',(nmR*v).toFixed(1));p.v.textContent=v.toFixed(i==0?1:2)+' nm'})}
 }
 const fig=document.getElementById('fig');let t0=null,tN=0,run=false,raf,idle;const REST=12.2;
 function step(ts){if(t0===null)t0=ts-tN*1000;tN=Math.min(TT,(ts-t0)/1000);draw(tN);if(run&&tN<TT)raf=requestAnimationFrame(step);else if(tN>=TT)run=false}
