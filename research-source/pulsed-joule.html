@@ -1,0 +1,179 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: transparent;
+        overflow: hidden;
+      }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }
+    </script>
+  </head>
+  <body>
+    <script type="module">
+      /* Pulsed Joule reactor, after the ACS Energy Letters 2025 cover: a quartz tube with a strip of carbon fibre paper
+         clamped between two electrodes, the copper leads leaving through the top of the tube.
+         state=cold   the whole reactor between pulses
+         state=warm   what changes at about 750 C: the paper glows dull red (laid over the cold image)
+         state=hot    what changes at about 1050 C: the paper glows orange-white (laid over the warm image) */
+      import { THREE, q, num, stage, glassy, canvasTex, rng, glowTex, streak } from "./lib.js";
+      import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+      const STATE = q.get("state") || "cold",
+        HOT = STATE !== "cold",
+        WARM = STATE === "warm";
+      const S = stage({ w: 630, h: 360, fov: 10, cx: 0, cy: 4.2, cz: 24, lx: 0, ly: 0.35, ry: 0.22 });
+      const { rig } = S;
+
+      const TL = num("tl", 6.4),
+        TR = num("tr", 1.1),
+        TW = num("tw", 0.055),
+        SL = num("sl", 2.5),
+        SH = num("sh", 1.15),
+        GY = num("gy0", -TR - 0.14);
+      const alongX = (o) => ((o.rotation.z = Math.PI / 2), o);
+
+      /* quartz tube, open at both ends, with a lip at each end and two highlight streaks */
+      if (!HOT) {
+        rig.add(
+          alongX(
+            new THREE.Mesh(
+              new THREE.CylinderGeometry(TR, TR, TL, 200, 1, true),
+              glassy(0xe6ecf3, num("ga0", 0.03), num("ga1", 0.6), num("gp", 3.4), num("ge", 0.55))
+            )
+          )
+        );
+        rig.add(alongX(new THREE.Mesh(new THREE.CylinderGeometry(TR - TW, TR - TW, TL, 200, 1, true), glassy(0xe1e8f0, 0.01, 0.22, 3.0, 0.3))));
+        const lipM = new THREE.MeshPhysicalMaterial({
+          color: 0xd6dee8,
+          roughness: 0.12,
+          transparent: true,
+          opacity: 0.6,
+          clearcoat: 1,
+          depthWrite: false,
+        });
+        for (const s of [-1, 1]) {
+          const lip = new THREE.Mesh(new THREE.TorusGeometry(TR - TW / 2, TW * 0.62, 12, 200), lipM);
+          lip.rotation.y = Math.PI / 2;
+          lip.position.x = (s * TL) / 2;
+          rig.add(lip);
+        }
+        rig.add(alongX(streak(TR * 1.003, TL * 0.97, num("s0", 0.6), num("s1", 0.84), num("sa", 0.75))));
+        rig.add(alongX(streak(TR * 1.003, TL * 0.9, -1.12, -1.04, 0.45)));
+        S.shadow(0, 0, GY, TL * 1.04, TR * 2.2, num("sha", 1));
+      }
+
+      /* carbon fibre paper: a mat of straight fibres; when hot it glows, hottest midway between the clamps */
+      const paper = (hot) =>
+        canvasTex(1024, 512, (g, w, h) => {
+          const R = rng(11);
+          if (hot) {
+            const lg = g.createLinearGradient(0, 0, w, 0),
+              c = WARM ? ["#4a0f04", "#8e2208", "#c8380e"] : ["#b8410f", "#ec7420", "#ffc164"];
+            lg.addColorStop(0, c[0]);
+            lg.addColorStop(0.2, c[1]);
+            lg.addColorStop(0.5, c[2]);
+            lg.addColorStop(0.8, c[1]);
+            lg.addColorStop(1, c[0]);
+            g.fillStyle = lg;
+          } else g.fillStyle = "#222428";
+          g.fillRect(0, 0, w, h);
+          for (let i = 0; i < 2200; i++) {
+            const x = R() * w,
+              y = R() * h,
+              a = R() * Math.PI,
+              L = 40 + R() * 110,
+              c = R();
+            g.strokeStyle = hot
+              ? WARM
+                ? `rgba(255,${90 + Math.round(c * 60)},${40 + Math.round(c * 40)},${0.06 + c * 0.12})`
+                : `rgba(255,${215 + Math.round(c * 40)},${150 + Math.round(c * 80)},${0.08 + c * 0.16})`
+              : `rgba(${110 + Math.round(c * 80)},${116 + Math.round(c * 80)},${126 + Math.round(c * 80)},${0.1 + c * 0.2})`;
+            g.lineWidth = 1.2 + R() * 1.2;
+            g.beginPath();
+            g.moveTo(x - (Math.cos(a) * L) / 2, y - (Math.sin(a) * L) / 2);
+            g.lineTo(x + (Math.cos(a) * L) / 2, y + (Math.sin(a) * L) / 2);
+            g.stroke();
+          }
+        });
+      const pTex = paper(HOT);
+      const paperMat = HOT
+        ? new THREE.MeshStandardMaterial({
+            color: 0x2a1208,
+            roughness: 0.85,
+            emissive: 0xffffff,
+            emissiveMap: pTex,
+            emissiveIntensity: num("ei", WARM ? 1.0 : 1.25),
+          })
+        : new THREE.MeshStandardMaterial({ map: pTex, roughness: 0.6, metalness: 0.2 });
+      rig.add(new THREE.Mesh(new THREE.BoxGeometry(SL, SH, 0.025), paperMat));
+
+      /* clamps: a pair of rounded steel plates on each end of the paper, two screws through each pair */
+      const steel = new THREE.MeshStandardMaterial({ color: 0xa3aab4, metalness: 0.88, roughness: 0.26 });
+      const screwM = new THREE.MeshStandardMaterial({ color: 0x5f656e, metalness: 0.9, roughness: 0.35 });
+      const CW = num("cw", 0.3),
+        CH = SH * 1.34,
+        CX = SL / 2 + CW / 2 - 0.05;
+      const clampXs = [-CX, CX];
+      for (const x of clampXs)
+        for (const z of [-1, 1]) {
+          const plate = new THREE.Mesh(new RoundedBoxGeometry(CW, CH, 0.085, 4, 0.034), steel);
+          plate.position.set(x, 0, z * 0.056);
+          rig.add(plate);
+          for (const y of [-CH * 0.3, CH * 0.3]) {
+            const s = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.03, 6), screwM);
+            s.rotation.x = Math.PI / 2;
+            s.position.set(x, y, z * 0.106);
+            rig.add(s);
+          }
+        }
+
+      /* copper leads up through PTFE feedthroughs in the tube wall, a terminal nut on each */
+      const copper = new THREE.MeshStandardMaterial({ color: 0xc8804c, metalness: 0.92, roughness: 0.25 });
+      const ptfe = new THREE.MeshStandardMaterial({ color: 0xf4f5f7, roughness: 0.5 });
+      const LT = num("lt", TR + 0.58);
+      if (!HOT)
+        for (const x of clampXs) {
+          const lead = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, LT - CH / 2, 24), copper);
+          lead.position.set(x, (LT + CH / 2) / 2, 0);
+          rig.add(lead);
+          const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.2, 40), ptfe);
+          collar.position.set(x, TR + 0.04, 0);
+          rig.add(collar);
+          const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.085, 6), steel);
+          nut.position.set(x, LT, 0);
+          rig.add(nut);
+        }
+
+      if (HOT) {
+        const lamp = new THREE.PointLight(WARM ? 0xd2401a : 0xff8a3d, WARM ? 1.2 : num("pl", 2.6), 3.2, 2);
+        lamp.position.set(0, 0, 0.3);
+        rig.add(lamp);
+        if (WARM) S.glow(glowTex("214,72,34", "190,40,20"), 0, 0, 0.3, SL * 1.45, SH * 2.0, 0.55);
+        else S.glow(glowTex("255,186,110", "255,120,48"), 0, 0, 0.3, SL * num("gx", 1.75), SH * num("gy", 2.5), num("ga", 0.9));
+        /* the glass catches the glow where it passes the paper */
+        const wc = WARM ? 0xe0603a : 0xffa45c,
+          wa = WARM ? 0.32 : num("wa", 0.6);
+        rig.add(alongX(streak(TR * 1.003, SL * 1.9, 0.6, 0.84, wa, wc, 0.42)));
+        rig.add(alongX(streak(TR * 1.003, SL * 1.7, -1.12, -1.04, wa * 0.75, wc, 0.42)));
+      }
+
+      window.__marks = {
+        tubeL: [-TL / 2, 0, 0],
+        tubeR: [TL / 2, 0, 0],
+        tubeTop: [0, TR, 0],
+        tubeBot: [0, -TR, 0],
+        stripL: [-SL / 2, 0, 0],
+        stripR: [SL / 2, 0, 0],
+        stripTop: [0, SH / 2, 0],
+        leadL: [-CX, LT, 0],
+        leadR: [CX, LT, 0],
+      };
+      S.finish();
+    </script>
+  </body>
+</html>

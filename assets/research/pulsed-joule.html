@@ -22,18 +22,18 @@ const D={"xp":{"RPH":[[50,1],[65,7],[70,19],[95,28]],"CJH":[[110,1],[155,2],[185
 const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
 const tx=(x,y,s,a,p)=>{const e=el('text',Object.assign({x,y,'font-size':15,fill:'#555'},a||{}),p);e.textContent=s;return e};
 const lerp=(a,b,f)=>a+(b-a)*f,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};
-/* left: quartz tube with carbon fiber paper (CFP) */
-const TX=14,TW=170,TY=96,TH=46,cfp={x:TX+66,w:38};
-el('rect',{x:TX,y:TY,width:TW,height:TH,rx:8,fill:'#fff',stroke:'#8a8f99','stroke-width':1.2});
-const glow=el('rect',{x:cfp.x-10,y:TY+2,width:cfp.w+20,height:TH-4,rx:6,fill:HOT,opacity:0});
-const strip=el('rect',{x:cfp.x,y:TY+TH/2-3,width:cfp.w,height:6,fill:'#333'});
-tx(cfp.x+cfp.w/2,TY+TH+16,'carbon fiber paper',{'text-anchor':'middle','font-size':12,fill:'#666'});
-const tread=tx(TX+TW-4,TY-8,'',{'text-anchor':'end','font-size':14,fill:'#222','font-weight':600});
-/* electrodes: two copper posts through the tube wall, + and -, with a pulse symbol between them */
-const yS=TY+TH/2,eL=cfp.x-2,eR=cfp.x+cfp.w+2,ETOP=TY-26;
-[eL,eR].forEach((x,i)=>{el('rect',{x:x-1,y:ETOP,width:2,height:yS-ETOP+2,rx:1,fill:'#b87333'});tx(x,ETOP-5,i?'\u2212':'+',{'text-anchor':'middle','font-size':13,fill:'#7a4a1f'})});
-const pIcon=el('path',{d:`M${cfp.x+4} ${ETOP+10}h6v-8h6v8h6v-8h6v8h6`,fill:'none',stroke:HOT,'stroke-width':1.4});
-const elec=[...Array(7)].map((_,j)=>({j,c:el('circle',{r:1.8,fill:'#ffd23f',opacity:0})}));
+/* left: the reactor, rendered in 3D (research-source/pulsed-joule.html): carbon fiber paper clamped between two
+   electrodes in a quartz tube. Two glow renders lie over the cold one and follow the paper's temperature: dull red
+   first, then orange-white near the peak. */
+const TX=14,TW=183,cfp={x:72,w:71},tubeY=x=>114.4-0.04035*(x-13.6),IMG={x:0,y:46,width:216,height:120};
+el('image',Object.assign({href:'pulsed-joule-cold.webp'},IMG));
+const warmImg=el('image',Object.assign({href:'pulsed-joule-warm.webp',opacity:0},IMG)),hotImg=el('image',Object.assign({href:'pulsed-joule-hot.webp',opacity:0},IMG));
+tx(cfp.x+cfp.w/2,158,'carbon fiber paper',{'text-anchor':'middle','font-size':12,fill:'#666'});
+const tread=tx(206,70,'',{'text-anchor':'end','font-size':14,fill:'#222','font-weight':600});
+/* the leads' terminals: + and -, with a pulse symbol between them */
+const eL=68.4,eR=146.6,ETOP=60;
+[[eL,'+'],[eR,'\u2212']].forEach(([x,c])=>tx(x,ETOP-5,c,{'text-anchor':'middle','font-size':13,fill:'#7a4a1f'}));
+const pIcon=el('path',{d:`M${(eL+eR)/2-15} ${ETOP+8}h6v-8h6v8h6v-8h6v8h6`,fill:'none',stroke:HOT,'stroke-width':1.4});
 /* molecules: CH4 (gray), C2H2 (orange pair), CO2 (navy), CO (light navy), H2 (white) */
 const N=14,mol=[...Array(N)].map((_,j)=>({g:el('g',{}),j}));
 mol.forEach(m=>{m.a=el('circle',{r:2.6,fill:'#9aa0aa'},m.g);m.b=el('circle',{r:2.6,fill:'#9aa0aa',opacity:0},m.g)});
@@ -41,8 +41,8 @@ const hex=el('path',{d:'',fill:'none',stroke:'#c0392b','stroke-width':1.4,opacit
 const hexX=el('path',{d:'',stroke:'#c0392b','stroke-width':1.6,opacity:0});
 const keyG=el('g',{});const key=(y,c,s,two)=>{el('circle',{cx:TX+6,cy:y,r:3,fill:c,stroke:c=='#fff'?'#7d8fb0':'none'},keyG);if(two)el('circle',{cx:TX+12,cy:y,r:3,fill:c},keyG);tx(TX+20,y+4,s,{'font-size':11,fill:'#666'},keyG)};
 
-[[TY+70,'#9aa0aa','CH₄'],[TY+86,HOT,'C₂H₂',1]].forEach(a=>{key(a[0],a[1],a[2],a[3])});
-const kCO=el('g',{opacity:0});[[TY+102,A,'CO₂'],[TY+118,'#8fa6cf','CO'],[TY+134,'#fff','H₂']].forEach(a=>{el('circle',{cx:TX+6,cy:a[0],r:3,fill:a[1],stroke:a[1]=='#fff'?'#7d8fb0':'none'},kCO);tx(TX+20,a[0]+4,a[2],{'font-size':11,fill:'#666'},kCO)});
+[[174,'#9aa0aa','CH₄'],[190,HOT,'C₂H₂',1]].forEach(a=>{key(a[0],a[1],a[2],a[3])});
+const kCO=el('g',{opacity:0});[[206,A,'CO₂'],[222,'#8fa6cf','CO'],[238,'#fff','H₂']].forEach(a=>{el('circle',{cx:TX+6,cy:a[0],r:3,fill:a[1],stroke:a[1]=='#fff'?'#7d8fb0':'none'},kCO);tx(TX+20,a[0]+4,a[2],{'font-size':11,fill:'#666'},kCO)});
 /* right plots */
 const PX=222,PY=44,PW=165,PH=180;
 const box=(g,xl,xr,yl,yr,ttl,xt,yt)=>{el('rect',{x:PX,y:PY,width:PW,height:PH,fill:'none',stroke:'#b9bdc5','stroke-width':.8},g);tx(PX,PY-10,ttl,{fill:A,'font-weight':400,'font-size':13},g);tx(PX,PY+PH+15,xl,{'font-size':11,fill:'#777'},g);tx(PX+PW,PY+PH+15,xr,{'text-anchor':'end','font-size':11,fill:'#777'},g);tx(PX-4,PY+PH,yl,{'text-anchor':'end','font-size':11,fill:'#777'},g);tx(PX-4,PY+9,yr,{'text-anchor':'end','font-size':11,fill:'#777'},g);if(xt)tx(PX+PW/2,PY+PH+15,xt,{'text-anchor':'middle','font-size':11,fill:'#777'},g)};
@@ -75,20 +75,20 @@ function draw(T){
  sb.forEach((b,j)=>b.style.width=clamp((T-CH[j][0])/(CH[j][1]-CH[j][0]),0,1)*100+'%');
  GG.forEach((g,j)=>{const fin=j==0?1:clamp((T-CH[j][0])/.4,0,1),fout=j<3?1-clamp((T-CH[j][1]+.3)/.4,0,1):1;g.setAttribute('opacity',(j==k?Math.min(fin,fout):0).toFixed(2))});
  /* pulse clock: 1 real pulse per 1.1 s of animation */
- const tc=k==0?Math.min(4,T):T,ph=(tc%1.006)/1.006,Tn=Tp(tc),heat=(Tn-535)/515;glow.setAttribute('opacity',(0.85*heat).toFixed(2));strip.setAttribute('fill',heat>.3?HOT:'#333');
- tread.textContent=Math.round(Tn)+' °C';const onI=ph<0.12?1:Math.max(0,1-(ph-0.12)*8);pIcon.setAttribute('opacity',(0.35+0.65*onI).toFixed(2));elec.forEach(e=>{const u=((T*2.2)+e.j/7)%1;e.c.setAttribute('cx',(eL+u*(eR-eL)).toFixed(1));e.c.setAttribute('cy',yS);e.c.setAttribute('opacity',(onI*0.95).toFixed(2))});
+ const tc=k==0?Math.min(4,T):T,ph=(tc%1.006)/1.006,Tn=Tp(tc),heat=(Tn-535)/515;warmImg.setAttribute('opacity',sm((heat-.05)/.4).toFixed(3));hotImg.setAttribute('opacity',sm((heat-.4)/.55).toFixed(3));
+ tread.textContent=Math.round(Tn)+' °C';const onI=ph<0.12?1:Math.max(0,1-(ph-0.12)*8);pIcon.setAttribute('opacity',(0.35+0.65*onI).toFixed(2));
  if(k==0){const te=Math.min(4,T);let d='';for(let i=0;i<=400;i++){const t=i/100;if(t>te)break;d+=(i?'L':'M')+tsx(t).toFixed(1)+' '+tsy(Tp(t)).toFixed(1)}pulse.setAttribute('d',d);pdot.setAttribute('cx',tsx(te));pdot.setAttribute('cy',tsy(Tp(te)))}
  if(k>=1)curves[k].forEach(cv=>drawCurve(cv,f,k-1));
  /* molecules pass the hot strip; inside a pulse CH4 pairs become C2H2; in chapter 4 CO2 + H2 -> CO + H2O */
  const co2=k==3;kCO.setAttribute('opacity',co2?1:0);
- mol.forEach(m=>{const j=m.j,x=TX+6+((T*28+j*12.3)%(TW-12)),y=TY+10+((j*7)%(TH-20)),past=x>cfp.x+cfp.w,isCO2=co2&&j%3==0;
+ mol.forEach(m=>{const j=m.j,x=TX+6+((T*28+j*12.3)%(TW-12)),y=tubeY(x)-18+((j*7)%37),past=x>cfp.x+cfp.w,isCO2=co2&&j%3==0;
   m.g.setAttribute('transform',`translate(${x},${y})`);
   if(isCO2){m.a.setAttribute('fill',past?'#8fa6cf':A);m.b.setAttribute('opacity',0);m.a.setAttribute('r',past?2.4:3)}
   else if(past&&j%2==0){m.a.setAttribute('fill',HOT);m.b.setAttribute('fill',HOT);m.b.setAttribute('cx',5);m.b.setAttribute('opacity',1);m.a.setAttribute('r',2.6)}
   else if(past&&co2){m.a.setAttribute('fill','#fff');m.a.setAttribute('stroke','#7d8fb0');m.a.setAttribute('r',2);m.b.setAttribute('opacity',0)}
   else{m.a.setAttribute('fill','#9aa0aa');m.a.setAttribute('stroke','none');m.a.setAttribute('r',2.6);m.b.setAttribute('opacity',0)}});
  /* chapter 3: a benzene ring tries to form after the strip and is crossed out */
- const bx=TX+TW-28,by=TY+TH/2,hv=k==2?sm(f*2):0;let hd='';for(let i=0;i<=6;i++){const a=Math.PI/3*i+Math.PI/6;hd+=(i?'L':'M')+(bx+9*Math.cos(a)).toFixed(1)+' '+(by+9*Math.sin(a)).toFixed(1)}
+ const bx=TX+TW-28,by=tubeY(TX+TW-28),hv=k==2?sm(f*2):0;let hd='';for(let i=0;i<=6;i++){const a=Math.PI/3*i+Math.PI/6;hd+=(i?'L':'M')+(bx+9*Math.cos(a)).toFixed(1)+' '+(by+9*Math.sin(a)).toFixed(1)}
  hex.setAttribute('d',hd);hex.setAttribute('opacity',hv);hexX.setAttribute('d',`M${bx-11} ${by-11}L${bx+11} ${by+11}`);hexX.setAttribute('opacity',k==2&&f>.6?1:0);
 }
 const fig=document.getElementById('fig');let t0=null,tN=0,run=false,raf,idle;
