@@ -14,7 +14,10 @@ on:
 jobs:
   # The job MUST be called `copilot-setup-steps` or it will not be picked up by Copilot.
   copilot-setup-steps:
-    runs-on: ubuntu-latest
+    # Pinned like deploy.yml. ubuntu-latest is ubuntu-26.04, where
+    # ruby/setup-ruby has builds of only the latest patch release of each Ruby
+    # series, so the Ruby 3.3.5 below is unavailable there.
+    runs-on: ubuntu-24.04
 
     # Set the permissions to the lowest permissions possible needed for your steps.
     # Copilot will be given its own token for its operations.

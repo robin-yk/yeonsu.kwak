@@ -33,10 +33,14 @@ on:
       - "Gemfile.lock"
       - "test/integration_upgrade_cli.sh"
       - ".github/workflows/upgrade-check.yml"
+  workflow_dispatch:
 
 jobs:
   upgrade-check:
-    runs-on: ubuntu-latest
+    # Pinned like deploy.yml. ubuntu-latest is ubuntu-26.04, where
+    # ruby/setup-ruby has builds of only the latest patch release of each Ruby
+    # series, so the Ruby 3.3.5 below is unavailable there.
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout 🛎️
         uses: actions/checkout@v4

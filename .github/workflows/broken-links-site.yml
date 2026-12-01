@@ -4,13 +4,20 @@ on:
   workflow_run:
     workflows: [Deploy site]
     types: [completed]
+  # A workflow_run run uses the default branch's copy of this file and checks
+  # out the default branch. A manual run on another branch uses that branch's
+  # copy and content, so a change here can be tried before it reaches main.
+  workflow_dispatch:
 
 jobs:
   check-links-on-site:
     # https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#running-a-workflow-based-on-the-conclusion-of-another-workflow
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     # available images: https://github.com/actions/runner-images#available-images
-    runs-on: ubuntu-latest
+    # Pinned like deploy.yml. ubuntu-latest is ubuntu-26.04, where
+    # ruby/setup-ruby has builds of only the latest patch release of each Ruby
+    # series, so the Ruby 3.2.2 below is unavailable there.
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout 🛎️
         uses: actions/checkout@v4
