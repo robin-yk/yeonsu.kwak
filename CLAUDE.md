@@ -32,9 +32,11 @@ bundle exec al-folio upgrade overrides diff <path>   # then `overrides accept <p
 - `deploy.yml` — builds and force-pushes `_site` to `gh-pages` on every push to `main`. This is the one that matters.
 - `prettier.yml` / `prettier-html.yml` — Prettier with `@shopify/prettier-plugin-liquid`, `printWidth: 150`.
 - `axe.yml`, `broken-links-site.yml`, `broken-links.yml` — accessibility and link checking (these build with a blank baseurl on purpose).
-- `update-tocs.yml` — regenerates `<!--ts-->…<!--te-->` blocks in changed root Markdown. Expect a follow-up auto-commit on `main` after heading changes.
+- `update-tocs.yml` — regenerates `<!--ts-->…<!--te-->` blocks in changed root Markdown. Expect a follow-up auto-commit on `main` after heading changes. `gh-md-toc` renders a file through the GitHub markdown API before it looks for the markers, so the workflow skips a file that has no whole-line markers (no root file has them now) and passes the workflow token as `GH_TOC_TOKEN`. Without the token, the API's limit of 60 calls an hour per IP address can already be used up on a hosted runner.
 - `upgrade-check.yml` — `bundle exec al-folio upgrade audit`.
 - `update-citations.yml` — runs weekly now that `scholar_userid` is set, writing counts into `_data/citations.yml`.
+
+Every workflow that runs `ruby/setup-ruby` pins `runs-on: ubuntu-24.04`, as `deploy.yml` does. `ubuntu-latest` is ubuntu-26.04, where setup-ruby has builds of only the latest patch release of each Ruby series, so an exact version such as `3.3.5` or `3.2.2` fails there with `Unavailable version`. `broken-links-site.yml` normally runs after a deploy from the default branch's copy; run it by hand (`workflow_dispatch`) to try a change to it on another branch, and do the same for `prettier.yml` and `upgrade-check.yml`, which otherwise run only on `main` and on pull requests.
 
 The workflows that only made sense for the template project itself (`release.yml`, `deploy-image.yml`, `docker-slim.yml`, `deploy-docker-tag.yml`, `lighthouse-badger.yml`, `update-screenshots.yml`, `schedule-posts.txt`) have been deleted, along with the template's issue forms, PR template, Copilot instruction set and `docs/`. Recover any of them from history rather than from the upstream repository, since the versions here had already been edited for this site: `git log --diff-filter=D -- <path>`, then `git show <sha>^:<path>`.
 
@@ -45,6 +47,8 @@ The workflows that only made sense for the template project itself (`release.yml
 ## Research cards
 
 Each card on the Research page is its own page, `assets/research/<card>.html`, embedded as an iframe by `_pages/projects.md`; `assets/research/cards.css` sizes them after junhoyoon.com's project cards. A card's figure frame (viewBox, plots, caption, chapters, seek bar) stays as it is. Only the apparatus picture is replaced, by a three.js render made in `research-source/` and saved as WebP next to the card. The rules for those renders are in `research-source/README.md`: real 3D with Fresnel glass, environment lighting, contact shadows and emissive glow; labels, anything animated and any colour that encodes data stay in the SVG (data colours tint the render through masks); render at three times the size and judge the result on the card's background.
+
+The card pages are in `.prettierignore`: each is written compact by hand with its CSS and JS inline, and Prettier would reflow the whole file. Check an edit to one in a browser instead; each card defines `window.__d(t)`, which stops the autoplay and draws the frame at time `t`.
 
 ## Content accuracy
 
