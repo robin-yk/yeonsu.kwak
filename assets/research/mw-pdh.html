@@ -356,173 +356,26 @@
       }
       return p[p.length - 1][1];
     };
-    const col = (T) => {
-      const u = clamp((T - 20) / 700, 0, 1),
-        s = [
-          [232, 234, 239],
-          [240, 196, 120],
-          [196, 70, 50],
-        ];
-      const i = u < 0.5 ? 0 : 1,
-        f = u < 0.5 ? u * 2 : u * 2 - 1;
-      return "rgb(" + s[i].map((v, j) => Math.round(lerp(v, s[i + 1][j], f))).join(",") + ")";
-    };
 
-    /* ---------- the reactor in 2.5D: a quartz tube lying flat, gas from left to right ---------- */
-    const TY = 74,
-      TR = 11,
-      L = sx(X0),
-      R = sx(X1),
-      defs = el("defs", {});
-    const lin = (id, st) => {
-      const g = el("linearGradient", { id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-      st.forEach(([o, c, op]) => el("stop", { offset: o, "stop-color": c, "stop-opacity": op == null ? 1 : op }, g));
-    };
-    lin("glass", [
-      [0, "#ffffff", 0.96],
-      [0.25, "#f2f5f9", 0.92],
-      [0.65, "#dfe5ed", 0.92],
-      [1, "#c8d0db", 0.96],
-    ]);
-    lin("cav", [
-      [0, "#eef4fb", 0.72],
-      [0.5, "#d5e2f3", 0.5],
-      [1, "#bccfe9", 0.68],
-    ]);
-    lin("furn", [
-      [0, "#f8d3cc", 0.6],
-      [1, "#eb9488", 0.6],
-    ]);
-    lin("sic", [
-      [0, "#6c727d"],
-      [0.45, "#4a4f5a"],
-      [1, "#2f333b"],
-    ]);
-    lin("pel", [
-      [0, "#f5f3ee"],
-      [1, "#d8d4ca"],
-    ]);
-    const grad = el("linearGradient", { id: "tg", x1: L, x2: R, y1: 0, y2: 0, gradientUnits: "userSpaceOnUse" }, defs);
-    const stops = [...Array(61)].map((_, i) => el("stop", { offset: i / 60 }, grad));
-    const rg = el("radialGradient", { id: "glow" }, defs);
+    /* ---------- the reactor: two 3D renders (microwaves, furnace), crossfaded by chapter and labelled here ---------- */
+    const defs = el("defs", {});
+    const rg = el("radialGradient", { id: "pulse" }, defs);
     [
-      [0, "#ffc27a", 0.95],
-      [0.5, HOT, 0.5],
+      [0, "#ffb15e", 0.9],
+      [0.55, HOT, 0.35],
       [1, HOT, 0],
     ].forEach(([o, c, op]) => el("stop", { offset: o, "stop-color": c, "stop-opacity": op }, rg));
-    /* a horizontal cylinder about the tube axis: both ends bulge outward; the near end face is drawn on top */
-    const cyl = (x0, x1, r, e) => `M${x0} ${TY - r}H${x1}a${e} ${r} 0 0 1 0 ${2 * r}H${x0}a${e} ${r} 0 0 1 0 ${-2 * r}Z`;
-    el("path", { d: cyl(L, R, TR, 3.5) }, el("clipPath", { id: "tube" }, defs));
-    el("path", { d: cyl(L, R, TR, 3.5), fill: "url(#glass)", stroke: "#9aa4b1", "stroke-width": SW.obj });
-    el("rect", {
-      x: L - 4,
-      y: TY - TR,
-      width: R - L + 8,
-      height: 2 * TR,
-      fill: "url(#tg)",
-      "clip-path": "url(#tube)",
-      style: "mix-blend-mode:multiply",
-      opacity: 0.85,
-    });
-    const mol = [...Array(16)].map(() => el("circle", { r: 2.3, "stroke-width": 0.6 }));
-    /* the bed: PtSn pellets, then the SiC monolith */
-    const BX0 = sx(-0.2),
-      BX1 = sx(0.65),
-      MX1 = sx(1.5),
-      BR = 8.5;
-    el("path", { d: cyl(BX0, BX1, BR, 2.6), fill: "url(#pel)", stroke: "#9b978e", "stroke-width": 0.8 });
-    let bs = 11;
-    const bR = () => (bs = (bs * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 22; i++) {
-      const cat = i % 6 == 0;
-      el("circle", {
-        cx: BX0 + 1.5 + bR() * (BX1 - BX0 - 1),
-        cy: TY - BR + 2.5 + bR() * (2 * BR - 5),
-        r: cat ? 1 : 1.2,
-        fill: cat ? "#2c2f36" : "#bdb8ae",
-      });
-    }
-    el("path", { d: cyl(BX1, MX1, BR, 2.6), fill: "url(#sic)", stroke: "#2b2f36", "stroke-width": 0.8 });
-    for (let j = 1; j < 4; j++) el("path", { d: `M${BX1 + 1.5} ${TY - BR + (j * 2 * BR) / 4}H${MX1}`, stroke: "#8a909b", "stroke-width": 0.6 });
-    const bedOv = el("path", { d: cyl(BX0, BX1, BR, 2.6), fill: "#141416", opacity: 0 });
-    el("ellipse", { cx: BX0, cy: TY, rx: 2.6, ry: BR, fill: "#e6e2d8", stroke: "#9b978e", "stroke-width": 0.8 });
-    const specks = [...Array(10)].map(() => el("circle", { r: 1.3, fill: "#111", opacity: 0 }));
-    /* glass: a highlight along the top, a darker line along the bottom, and the open inlet */
-    el("path", { d: `M${L + 6} ${TY - TR + 3.2}H${R - 4}`, stroke: "#fff", "stroke-width": 2, "stroke-linecap": "round", opacity: 0.85 });
-    el("path", { d: `M${L + 6} ${TY + TR - 2.5}H${R - 4}`, stroke: "#aab3bf", "stroke-width": 0.8, opacity: 0.6 });
-    el("ellipse", { cx: L, cy: TY, rx: 3.5, ry: TR, fill: "#e2e8ef", stroke: "#9aa4b1", "stroke-width": SW.obj });
-    tx(L - 7, TY + 4, "C₃H₈", { "text-anchor": "end" });
-    /* microwave cavity around the bed, microwaves arriving from above */
-    const CX = (BX0 + MX1) / 2,
-      CW = 24,
-      CR = 28,
-      cav = el("g", { opacity: 0 });
-    el("path", { d: cyl(CX - CW, CX + CW, CR, 7), fill: "url(#cav)", stroke: "#7f9cc2", "stroke-width": SW.obj }, cav);
-    el("ellipse", { cx: CX - CW, cy: TY, rx: 7, ry: CR, fill: "#dbe6f4", "fill-opacity": 0.55, stroke: "#7f9cc2", "stroke-width": SW.obj }, cav);
-    el(
-      "path",
-      { d: `M${CX - CW + 5} ${TY - CR + 4}H${CX + CW - 2}`, stroke: "#fff", "stroke-width": 1.6, "stroke-linecap": "round", opacity: 0.8 },
-      cav
-    );
-    tx(CX, TY + CR + 15, "MW cavity", { "text-anchor": "middle", fill: INK3 }, cav);
-    const WO = [-12, 0, 12],
-      WTOP = 8,
-      WBOT = TY - CR - 5;
-    const waves = WO.map(() => el("path", { fill: "none", stroke: RED, "stroke-width": 1.5, "stroke-linecap": "round" }, cav));
-    WO.forEach((o) =>
-      el(
-        "path",
-        {
-          d: `M${CX + o - 3.2} ${WBOT - 4}L${CX + o} ${WBOT + 1}L${CX + o + 3.2} ${WBOT - 4}`,
-          fill: "none",
-          stroke: RED,
-          "stroke-width": 1.5,
-          "stroke-linecap": "round",
-          "stroke-linejoin": "round",
-        },
-        cav
-      )
-    );
-    tx(CX + 22, 20, "MWs, 2.4 GHz", { fill: RED }, cav);
-    const hotGlow = el("ellipse", { cx: CX, cy: TY, rx: (MX1 - BX0) / 2 + 12, ry: BR + 10, fill: "url(#glow)", opacity: 0 });
-    /* furnace: a translucent box around the whole tube */
-    const fz = el("g", { opacity: 0 }),
-      F0 = L - 4,
-      F1 = R + 4,
-      FT = TY - 22,
-      FB = TY + 22,
-      dx = 8,
-      dy = -7;
-    el(
-      "path",
-      {
-        d: `M${F0} ${FT}L${F0 + dx} ${FT + dy}H${F1 + dx}L${F1} ${FT}Z`,
-        fill: "#f7d0c9",
-        "fill-opacity": 0.6,
-        stroke: "#d77568",
-        "stroke-width": SW.obj,
-        "stroke-opacity": 0.75,
-      },
-      fz
-    );
-    el(
-      "path",
-      {
-        d: `M${F1} ${FT}L${F1 + dx} ${FT + dy}V${FB + dy}L${F1} ${FB}Z`,
-        fill: "#e48a7e",
-        "fill-opacity": 0.5,
-        stroke: "#d77568",
-        "stroke-width": SW.obj,
-        "stroke-opacity": 0.75,
-      },
-      fz
-    );
-    el(
-      "rect",
-      { x: F0, y: FT, width: F1 - F0, height: FB - FT, fill: "url(#furn)", stroke: "#d77568", "stroke-width": SW.obj, "stroke-opacity": 0.75 },
-      fz
-    );
-    tx(F0 + 2, FB + 14, "furnace", { fill: "#b4473a" }, fz);
+    const IMG = {
+      mw: el("image", { href: "mw-pdh-mw.webp", x: 0, y: 0, width: 340, height: 130, style: "transition:opacity .45s" }),
+      furnace: el("image", { href: "mw-pdh-furnace.webp", x: 0, y: 0, width: 340, height: 130, style: "opacity:0;transition:opacity .45s" }),
+    };
+    /* label positions are where the renders put the inlet, the bed, the cavity and the furnace */
+    const pulse = el("ellipse", { cx: 197.3, cy: 76.9, rx: 30, ry: 13, fill: "url(#pulse)", opacity: 0, style: "mix-blend-mode:screen" });
+    tx(4, 64, "C₃H₈", { fill: INK2 });
+    const LAB = { mw: el("g", { style: "transition:opacity .45s" }), furnace: el("g", { style: "opacity:0;transition:opacity .45s" }) };
+    tx(228, 16, "MWs, 2.4 GHz", { fill: RED }, LAB.mw);
+    tx(197, 125, "MW cavity", { "text-anchor": "middle", fill: INK3 }, LAB.mw);
+    tx(52, 122, "furnace", { fill: "#b4473a" }, LAB.furnace);
 
     /* ---------- plots ---------- */
     const PY = 150,
@@ -705,44 +558,12 @@
         g.style.display = T >= t0 - 0.05 && T < t1 ? "" : "none";
       });
       /* reactor */
-      stops.forEach((s, i) => {
-        const x = lerp(X0, X1, i / 60);
-        s.setAttribute("stop-color", col(tm == "CH" ? prof("CH", x) : x < -0.2 || x > 1.5 ? 60 : 700));
-      });
-      fz.setAttribute("opacity", tm == "CH" ? 1 : 0);
-      cav.setAttribute("opacity", tm == "MW" ? 1 : 0);
-      hotGlow.setAttribute("opacity", tm == "MW" ? (0.55 + 0.35 * Math.sin(T * 6)).toFixed(2) : 0);
-      waves.forEach((w, j) => {
-        let d = "";
-        for (let y = WTOP; y <= WBOT; y++) d += (y == WTOP ? "M" : "L") + (CX + WO[j] + 2.4 * Math.sin(y * 0.63 - T * 9)).toFixed(1) + " " + y;
-        w.setAttribute("d", d);
-      });
-      mol.forEach((g, j) => {
-        const x = X0 + ((T * 2.2 + (j * 30) / 16) % 30),
-          c3h6 = x > 1.5;
-        const Tg = tm == "CH" ? prof("CH", x) : x >= -0.2 && x <= 1.5 ? 650 : 80;
-        g.setAttribute("cx", sx(x));
-        g.setAttribute("cy", TY - 6 + ((j * 7) % 13));
-        g.setAttribute("fill", c3h6 ? "#e58a3a" : col(Tg));
-        g.setAttribute("stroke", c3h6 ? "#b3621f" : "#6b707a");
-      });
-      {
-        const ck = (tm == "CH" ? D.coke.CH : D.coke.MW) / 3.781,
-          prog = k == 0 ? f : k == 1 ? f : 1;
-        bedOv.setAttribute("opacity", (0.8 * ck * prog).toFixed(2));
-        specks.forEach((p, j) => {
-          if (j >= Math.round(ck * 10) || k > 1) {
-            p.setAttribute("opacity", 0);
-            return;
-          }
-          const ph = (T * 0.9 + j * 0.13) % 1,
-            x0 = -0.1 + ((j * 0.37) % 0.7),
-            fromGas = tm == "CH";
-          p.setAttribute("cx", sx(x0 + (fromGas ? 0.5 * (1 - ph) : 0)));
-          p.setAttribute("cy", fromGas ? lerp(TY - TR - 2, TY, ph) : TY - 5 + ((j * 5) % 10));
-          p.setAttribute("opacity", Math.sin(Math.PI * ph).toFixed(2));
-        });
-      }
+      const mwOn = tm == "MW";
+      IMG.mw.style.opacity = mwOn ? 1 : 0;
+      IMG.furnace.style.opacity = mwOn ? 0 : 1;
+      LAB.mw.style.opacity = mwOn ? 1 : 0;
+      LAB.furnace.style.opacity = mwOn ? 0 : 1;
+      pulse.setAttribute("opacity", mwOn ? (0.35 + 0.3 * Math.sin(T * 5)).toFixed(2) : 0);
       /* chapter panels */
       if (k <= 1) {
         const fc = k == 0 ? f : 1,
