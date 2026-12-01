@@ -4,17 +4,18 @@ This is **Yeonsu Kwak's personal academic website**, built from the [al-folio](h
 
 ## Route your change
 
-| Your change                                     | Goes in                                                                                       |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Bio, subtitle, headshot, contact block          | `_pages/about.md`                                                                             |
-| Site metadata, feature flags, plugin activation | `_config.yml` (and `Gemfile` when adding/removing a plugin)                                   |
-| Social links, CV download link                  | `_data/socials.yml`                                                                           |
-| CV contents                                     | `_data/cv.yml`; the downloadable PDF is built from `cv-source/YeonsuKwak_CV.tex` by hand      |
-| Publications                                    | `_bibliography/papers.bib`; badge links in `_data/venues.yml`                                 |
-| News items                                      | `_news/` (one file per item, `inline: true` for one-liners)                                   |
-| Research cards                                  | `_projects/` (`category` + `importance` drive grouping/order)                                 |
-| Nav order                                       | `nav_order` in each page's front matter                                                       |
-| A layout, include, or Sass partial              | prefer the owning `al-*` gem; a local override here is allowed but must be maintained by hand |
+| Your change                                     | Goes in                                                                                                                  |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Bio, subtitle, headshot, contact block          | `_pages/about.md`                                                                                                        |
+| Site metadata, feature flags, plugin activation | `_config.yml` (and `Gemfile` when adding/removing a plugin)                                                              |
+| Social links, CV download link                  | `_data/socials.yml`                                                                                                      |
+| CV contents                                     | `_data/cv.yml`; the downloadable PDF is built from `cv-source/YeonsuKwak_CV.tex` by hand                                 |
+| Publications                                    | `_bibliography/papers.bib`; badge links in `_data/venues.yml`                                                            |
+| News items                                      | `_news/` (one file per item, `inline: true` for one-liners)                                                              |
+| Research cards                                  | `assets/research/<card>.html`, one page per card, embedded by `_pages/projects.md`; sizes in `assets/research/cards.css` |
+| Research card apparatus pictures                | three.js scenes in `research-source/`, rendered to WebP in `assets/research/`; rules in `research-source/README.md`      |
+| Nav order                                       | `nav_order` in each page's front matter                                                                                  |
+| A layout, include, or Sass partial              | prefer the owning `al-*` gem; a local override here is allowed but must be maintained by hand                            |
 
 ## Three failures that produce no error message
 

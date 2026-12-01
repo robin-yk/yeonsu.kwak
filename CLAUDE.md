@@ -42,6 +42,10 @@ The workflows that only made sense for the template project itself (`release.yml
 
 `Gemfile` pins every `al-*` gem to an exact released version in `group :al_folio_plugins`, and `_config.yml` lists the same gems under `plugins:`. Read the current pins from the `Gemfile` rather than trusting any version quoted in prose — including here.
 
+## Research cards
+
+Each card on the Research page is its own page, `assets/research/<card>.html`, embedded as an iframe by `_pages/projects.md`; `assets/research/cards.css` sizes them after junhoyoon.com's project cards. A card's figure frame (viewBox, plots, caption, chapters, seek bar) stays as it is. Only the apparatus picture is replaced, by a three.js render made in `research-source/` and saved as WebP next to the card. The rules for those renders are in `research-source/README.md`: real 3D with Fresnel glass, environment lighting, contact shadows and emissive glow; labels and anything animated stay in the SVG; render at three times the size and judge the result on the card's background.
+
 ## Content accuracy
 
 Publications, dates, awards, patent numbers, and affiliations come from `_bibliography/papers.bib`, `_data/cv.yml`, or Yeonsu directly. Do not add or alter any of them from inference — ask instead.
