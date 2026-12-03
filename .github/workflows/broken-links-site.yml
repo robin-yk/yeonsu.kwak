@@ -8,11 +8,14 @@ on:
   # out the default branch. A manual run on another branch uses that branch's
   # copy and content, so a change here can be tried before it reaches main.
   workflow_dispatch:
+  push: # TEMPORARY: removed again on this branch
+    branches:
+      - claude/loving-hawking-c4v6ck
 
 jobs:
   check-links-on-site:
     # https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#running-a-workflow-based-on-the-conclusion-of-another-workflow
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }} # TEMPORARY
     # available images: https://github.com/actions/runner-images#available-images
     # Pinned like deploy.yml. ubuntu-latest is ubuntu-26.04, where
     # ruby/setup-ruby has builds of only the latest patch release of each Ruby
