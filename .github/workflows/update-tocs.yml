@@ -6,7 +6,6 @@ on:
     branches:
       - main
       - master
-      - claude/loving-hawking-c4v6ck # TEMPORARY: removed again on this branch
     paths:
       - "*.md"
   workflow_dispatch:

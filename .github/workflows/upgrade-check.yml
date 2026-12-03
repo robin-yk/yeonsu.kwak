@@ -6,7 +6,6 @@ on:
       - master
       - main
       - v1.0-dev
-      - claude/loving-hawking-c4v6ck # TEMPORARY: removed again on this branch
     paths:
       - "_config.yml"
       - "_data/**"
