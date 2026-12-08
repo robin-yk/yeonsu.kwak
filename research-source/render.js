@@ -1,5 +1,5 @@
 // Renders a research card's 3D pictures and writes them next to the card as WebP.
-// Usage, from this folder, with a static server on it (python3 -m http.server 8771 --bind 127.0.0.1):
+// Usage, from this folder:
 //   node render.js pulsed-joule    renders pulsed-joule.html once per line of pulsed-joule.q
 //                                  and writes ../assets/research/pulsed-joule-<name>.webp
 // Each line of <card>.q is "<name> <query>". A line "@ x y" says where the card puts the pictures that follow in its
@@ -9,6 +9,7 @@
 const { chromium } = require("playwright");
 const sharp = require("sharp");
 const fs = require("fs");
+const path = require("path");
 
 const card = process.argv[2];
 if (!card) {
@@ -46,10 +47,12 @@ async function border(buf) {
   const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   for (const job of jobs) {
     const p = await b.newPage();
+    /* serve this folder to the page directly, so no local server is needed */
+    await p.route("http://127.0.0.1:8771/**", (route) => route.fulfill({ path: path.join(__dirname, new URL(route.request().url()).pathname) }));
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
     p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-    await p.goto(`http://127.0.0.1:8771/${card}.html?${job.query}`);
+    await p.goto(`http://127.0.0.1:8771/${card}.html?${job.query}`, { waitUntil: "commit" });
     try {
       await p.waitForFunction(() => window.__done, null, { timeout: 90000 });
     } catch {

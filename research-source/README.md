@@ -63,7 +63,7 @@ and were extended on the pulsed Joule and PCM cards. Follow them for every card.
 
 - `lib.js`: what the scenes share: renderer, camera and light, `glassy()`, `streak()`, glow and contact shadow, the
   mask pass, and the hooks `render.js` reads (`__png`, `__proj`, `__marks`, `__done`).
-- `<card>.html`: one scene per card. `pulsed-joule.html` and `pcm-h2.html` use `lib.js`; `mw-pdh.html` was written
+- `<card>.html`: one scene per card. `pulsed-joule.html`, `pcm-h2.html` and `ald-tio2.html` use `lib.js`; `mw-pdh.html` was written
   before it and carries its own copy of the same set-up, which keeps its pictures exactly as published.
 - `<card>.q`: one line per picture, `<name> <query>`, written to `assets/research/<card>-<name>.webp`. A line `@ x y`
   gives where the card puts the pictures that follow in its SVG; `render.js` then prints the scene's marks (tube ends,
@@ -75,8 +75,7 @@ and were extended on the pulsed Joule and PCM cards. Follow them for every card.
 ```bash
 cd research-source
 npm install --no-package-lock
-python3 -m http.server 8771 --bind 127.0.0.1 &
-node render.js pulsed-joule    # or mw-pdh, pcm-h2; needs Playwright with Chromium (NODE_PATH=$(npm root -g) for a global one)
+node render.js pulsed-joule    # or mw-pdh, pcm-h2, ald-tio2; needs Playwright with Chromium (NODE_PATH=$(npm root -g) for a global one)
 ```
 
 Rendering again reproduces the committed pictures byte for byte. A difference means the scene, its parameters or a

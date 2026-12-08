@@ -1,0 +1,314 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: transparent;
+        overflow: hidden;
+      }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }
+    </script>
+  </head>
+  <body>
+    <script type="module">
+      /* ALD-TiO2 supports (Angew. Chem. Int. Ed. 2024). One world unit is 40 SVG units in every view.
+         view=process  part=base | al | ti | imp | pt | bed: the glassware, and the pellets at each step as layers
+         view=pellet   a pellet with a wedge cut out; the gold rim (TiO2 and Pt) is thicker than to scale
+         view=edge     the porous pellet edge, outer surface on top, 400 nm deep; ti=1 coats it, pt=100|300 adds Pt
+         view=atoms    step=0 | 1 | 2: the Al surface, TiO2 patches on the Al(V) sites, Pt on the patches */
+      import { THREE, q, num, stage, glassy, canvasTex, rng, streak } from "./lib.js";
+      const V = q.get("view") || "pellet",
+        W = num("w", 600),
+        H = num("h", 600),
+        EL = num("el", 0.16);
+      const dist = H / 120 / 2 / Math.tan((5 * Math.PI) / 180);
+      const S = stage({ w: W, h: H, fov: 10, cx: 0, cy: dist * Math.sin(EL), cz: dist * Math.cos(EL), lx: 0, ly: 0, ry: num("ry", 0), exp: 0.74 });
+      const { rig } = S,
+        R = rng(17),
+        PI = Math.PI;
+      const std = (color, roughness = 0.7, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+      const AL = std(0xe4e2dd, 0.9),
+        TI = std(0xdfa02c, 0.6),
+        PT = std(0x3a4150, 0.3, 0.6),
+        STEEL = std(0xa3aab4, 0.28, 0.88);
+      const add = (geo, mat, x = 0, y = 0, z = 0) => {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.set(x, y, z);
+        rig.add(m);
+        return m;
+      };
+      const ball = (r, mat, x, y, z) => add(new THREE.SphereGeometry(r, 32, 24), mat, x, y, z);
+      window.__marks = {};
+
+      if (V === "process") {
+        const part = q.get("part") || "base",
+          X = [-3.2, 0, 3.3],
+          FL = -1.45;
+        if (part === "base") {
+          /* ALD chamber: a glass drum seen from its end, steel flange, two gas lines */
+          const drum = add(new THREE.CylinderGeometry(1.25, 1.25, 1.1, 120, 1, true), glassy(0xe6ecf3, 0.05, 0.6, 2.2, 0.5), X[0], 0, 0);
+          drum.rotation.x = PI / 2;
+          add(new THREE.CircleGeometry(1.24, 96), std(0xc3cad4, 0.5, 0.4), X[0], 0, -0.55);
+          add(new THREE.TorusGeometry(1.25, 0.1, 20, 140), STEEL, X[0], 0, 0.55);
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * 2 * PI;
+            ball(0.05, std(0x5f656e, 0.35, 0.9), X[0] + 1.25 * Math.cos(a), 1.25 * Math.sin(a), 0.65);
+          }
+          for (const s of [-1, 1]) {
+            const f = add(new THREE.BoxGeometry(0.28, 0.5, 0.9), STEEL, X[0] + s * 0.75, FL + 0.2, 0);
+            f.rotation.z = s * 0.35;
+          }
+          const inlet = add(new THREE.CylinderGeometry(0.1, 0.1, 0.55, 32), STEEL, X[0], 1.5, 0);
+          inlet.rotation.z = 0;
+          /* beaker with the Pt solution */
+          add(
+            new THREE.CylinderGeometry(0.97, 0.97, 1.5, 96),
+            new THREE.MeshPhysicalMaterial({ color: 0xc9a24a, roughness: 0.1, transparent: true, opacity: 0.22, depthWrite: false }),
+            X[1],
+            FL + 0.78,
+            0,
+          );
+          add(new THREE.CylinderGeometry(1.02, 1.0, 2.4, 120, 1, true), glassy(0xe6ecf3, 0.04, 0.65, 2.6, 0.5), X[1], FL + 1.2, 0);
+          const lip = add(new THREE.TorusGeometry(1.03, 0.04, 12, 120), std(0xcfd7e1, 0.15), X[1], FL + 2.4, 0);
+          lip.rotation.x = PI / 2;
+          add(new THREE.CylinderGeometry(1.0, 1.0, 0.06, 96), glassy(0xdde4ec, 0.25, 0.7, 2, 0.3), X[1], FL, 0);
+          const st = streak(1.03, 2.1, -0.75, -0.5, 0.7);
+          st.position.set(X[1], FL + 1.2, 0);
+          rig.add(st);
+          /* fixed bed: a quartz tube in a split furnace, its front open */
+          const cut = 0.85;
+          const brick = std(0xd9c9b8, 0.9);
+          brick.side = THREE.DoubleSide;
+          add(new THREE.CylinderGeometry(0.98, 0.98, 2.7, 96, 1, true, cut, 2 * PI - 2 * cut), std(0xb9bfc8, 0.4, 0.6), X[2], 0.15, 0).material.side =
+            THREE.DoubleSide;
+          add(
+            new THREE.CylinderGeometry(0.72, 0.72, 2.7, 96, 1, true, cut, 2 * PI - 2 * cut),
+            new THREE.MeshStandardMaterial({ color: 0xd9a27c, roughness: 0.9, side: THREE.DoubleSide, emissive: 0xc2501c, emissiveIntensity: 0.35 }),
+            X[2],
+            0.15,
+            0,
+          );
+          for (const y of [-1.2, 1.5]) {
+            const g = add(new THREE.RingGeometry(0.72, 0.98, 96, 1, -PI / 2 + cut, 2 * PI - 2 * cut), brick, X[2], y, 0);
+            g.rotation.x = -PI / 2;
+          }
+          for (const s of [-1, 1]) {
+            const g = add(new THREE.PlaneGeometry(0.26, 2.7), brick, X[2] + s * 0.85 * Math.sin(cut), 0.15, 0.85 * Math.cos(cut));
+            g.rotation.y = s * (PI / 2 - cut) * -1 + (s < 0 ? PI : 0);
+          }
+          add(new THREE.CylinderGeometry(0.42, 0.42, 4.1, 96, 1, true), glassy(0xe6ecf3, 0.04, 0.6, 2.6, 0.5), X[2], 0.15, 0);
+          for (const y of [-0.95, 1.2]) add(new THREE.CylinderGeometry(0.39, 0.39, 0.16, 48), std(0xf3f4f6, 1), X[2], y, 0);
+          S.shadow(X[0], 0, FL - 0.02, 3, 1.7, 1);
+          S.shadow(X[1], 0, FL - 0.02, 2.5, 1.7, 1);
+        } else {
+          const coated = part !== "al",
+            mat = coated ? TI : std(0xf2f1ee, 0.9),
+            pts = [];
+          const r = part === "bed" ? 0.15 : 0.17;
+          let n = 0;
+          const inside = (x, y, z) =>
+            part === "bed"
+              ? Math.hypot(x - X[2], z) < 0.39 - r && y > -0.85 + r && y < 1.1 - r
+              : part === "imp" || part === "pt"
+                ? Math.hypot(x - X[1], z) < 0.94 - r && y > FL + 0.05 + r && y < FL + 1.15
+                : Math.hypot(x - X[0], y) < 1.16 - r && Math.abs(z) < 0.5 - r * 0.5 && y < -0.25;
+          const c = part === "bed" ? X[2] : part === "imp" || part === "pt" ? X[1] : X[0];
+          while (n++ < 30000) {
+            const p = [c + (R() - 0.5) * 2.6, (R() - 0.5) * 3, (R() - 0.5) * 2];
+            if (inside(...p) && pts.every((b) => Math.hypot(b[0] - p[0], b[1] - p[1], b[2] - p[2]) > r * (part === "bed" ? 1.45 : 1.62))) pts.push(p);
+          }
+          for (const p of pts) {
+            ball(r, mat, ...p);
+            if (part === "pt" || part === "bed")
+              for (let i = 0; i < 6; i++) {
+                const u = R() * 2 - 1,
+                  a = R() * PI,
+                  s = Math.sqrt(1 - u * u);
+                ball(0.036, PT, p[0] + r * s * Math.cos(a), p[1] + r * u, p[2] + r * s * Math.sin(a));
+              }
+          }
+        }
+        window.__marks = {
+          drum: [X[0], 0, 0.55],
+          inlet: [X[0], 1.78, 0],
+          beakerTop: [X[1], FL + 2.4, 0],
+          beakerPile: [X[1], FL + 0.6, 0],
+          tubeTop: [X[2], 2.2, 0],
+          tubeBot: [X[2], -1.9, 0],
+          bed: [X[2], 0.1, 0.4],
+          floor: [0, FL, 0],
+        };
+      }
+
+      if (V === "pellet") {
+        const RR = 1.5,
+          half = num("half", 0.75),
+          rim = 0.15;
+        const rough = canvasTex(1024, 512, (g, w, h) => {
+          g.fillStyle = "#d9982a";
+          g.fillRect(0, 0, w, h);
+          for (let i = 0; i < 9000; i++) {
+            g.fillStyle = R() < 0.5 ? `rgba(120,70,0,${R() * 0.16})` : `rgba(255,230,160,${R() * 0.2})`;
+            g.beginPath();
+            g.arc(R() * w, R() * h, 1 + R() * 3, 0, 7);
+            g.fill();
+          }
+        });
+        add(
+          new THREE.SphereGeometry(RR, 128, 96, PI / 2 + half, 2 * PI - 2 * half),
+          new THREE.MeshStandardMaterial({ map: rough, roughness: 0.75, side: THREE.DoubleSide }),
+        );
+        const N = 1024,
+          face = canvasTex(N, N, (g) => {
+            g.fillStyle = "#d89a2c";
+            g.fillRect(0, 0, N, N);
+            g.fillStyle = "#ebe9e4";
+            g.beginPath();
+            g.arc(N / 2, N / 2, (N / 2) * (1 - rim / RR), 0, 7);
+            g.fill();
+            for (let i = 0; i < 5200; i++) {
+              const a = R() * 7,
+                d = (Math.sqrt(R()) * N) / 2;
+              g.fillStyle = R() < 0.55 ? `rgba(70,62,50,${0.08 + R() * 0.25})` : `rgba(255,255,255,${R() * 0.5})`;
+              g.beginPath();
+              g.ellipse(N / 2 + d * Math.cos(a), N / 2 + d * Math.sin(a), 2 + R() * 7, 1.5 + R() * 3.5, R() * 3, 0, 7);
+              g.fill();
+            }
+          });
+        for (const s of [-1, 1]) {
+          const m = add(
+            new THREE.CircleGeometry(RR, 96, -PI / 2, PI),
+            new THREE.MeshStandardMaterial({ map: face, roughness: 0.95, side: THREE.DoubleSide }),
+          );
+          const a = Math.atan2(Math.cos(half), s * Math.sin(half));
+          m.rotation.y = -a;
+          for (let i = 0; i < 26; i++) {
+            const t = -PI / 2 + ((i + R()) / 26) * PI,
+              d = RR - 0.03 - R() * (rim - 0.05);
+            ball(0.042, PT, Math.cos(a) * d * Math.cos(t), d * Math.sin(t), Math.sin(a) * d * Math.cos(t));
+          }
+        }
+        for (let i = 0; i < 150; i++) {
+          const u = R() * 2 - 1,
+            a = R() * 2 * PI,
+            sx = Math.sqrt(1 - u * u);
+          if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a)) - PI / 2) < half + 0.03) continue;
+          ball(0.042, PT, RR * sx * Math.cos(a), RR * u, RR * sx * Math.sin(a));
+        }
+        S.shadow(0, 0, -RR - 0.02, 3.4, 1.9, 1);
+        window.__marks = {
+          top: [0, RR, 0],
+          bottom: [0, -RR, 0],
+          right: [RR, 0, 0],
+          rimR: [Math.sin(half) * (RR - rim / 2), 0, Math.cos(half) * (RR - rim / 2)],
+          centre: [0, 0, 0],
+        };
+      }
+
+      if (V === "edge") {
+        const BW = num("bw", 5.2),
+          BH = 5,
+          BD = 1.4,
+          ti = num("ti", 0),
+          pt = num("pt", 0),
+          geo = new THREE.SphereGeometry(1, 20, 14),
+          list = [];
+        const base = new THREE.Color(0xdcdad6),
+          gold = new THREE.Color(0xdf9a1e);
+        const n = Math.round(BW * 270);
+        for (let i = 0; i < n; i++) {
+          const rx = 0.12 + R() * 0.15,
+            ry = 0.055 + R() * 0.06,
+            z = (R() - 1) * BD,
+            x = (R() - 0.5) * (BW - 2 * rx),
+            y = (0.5 - R()) * (BH - 2 * rx),
+            e = [R() * 3, R() * 3, R() * 3],
+            sh = 0.86 + R() * 0.14;
+          const d = ((BH / 2 - y) / BH) * 400,
+            m = add(geo, null, x, y, z),
+            u = d < 110 ? 1 - 0.55 * (d / 110) : 0;
+          m.scale.set(rx, ry, rx * 0.8);
+          m.rotation.set(...e);
+          m.material = std(
+            base
+              .clone()
+              .multiplyScalar(sh * (0.3 + 0.7 * Math.pow(1 + z / BD, 0.8)))
+              .lerp(gold, ti ? u : 0),
+            0.85,
+          );
+          list.push([x, y, z, rx, d]);
+        }
+        if (pt) {
+          const P = rng(pt),
+            front = list.filter((g) => g[2] > -0.22 && g[4] < pt - 6 && g[4] > 3),
+            k = num("n", 26),
+            r = num("r", 0.07);
+          for (let i = 0; i < k; i++) {
+            const g = front[Math.floor(P() * front.length)];
+            ball(r, PT, g[0] + (P() - 0.5) * g[3], g[1], 0.12 + P() * 0.06);
+          }
+        }
+        for (const d of [0, 100, 300, 400]) window.__marks["d" + d] = [-BW / 2, BH / 2 - (d / 400) * BH, 0];
+        window.__marks.right = [BW / 2, 0, 0];
+      }
+
+      if (V === "atoms") {
+        const step = num("step", 0),
+          O = std(0xd98c86, 0.45),
+          A = std(0xb9c0ca, 0.4),
+          AV = std(0x1f3a68, 0.4),
+          OT = std(0xe9b6ae, 0.45);
+        for (let j = 0; j < 4; j++)
+          for (let i = 0; i < 9; i++) {
+            const x = i - 4,
+              z = -j * 0.8,
+              five = j === 0 && [1, 4, 7].includes(i);
+            ball(0.36, five && step === 0 ? AV : A, x, 0, z);
+            if (i < 8) ball(0.24, O, x + 0.5, -0.08, z + 0.1);
+            ball(0.24, O, x, -0.5, z + 0.1);
+            if (i < 8) ball(0.32, A, x + 0.5, -0.62, z);
+            ball(0.24, O, x, -1.0, z + 0.1);
+            if (i < 8) ball(0.24, O, x + 0.5, -1.1, z + 0.1);
+          }
+        if (step > 0)
+          for (const i of [1, 4, 7]) {
+            const x = i - 4;
+            for (const [dx, dz] of [
+              [-0.42, 0.05],
+              [0, 0.15],
+              [0.42, 0.05],
+              [-0.2, -0.45],
+              [0.22, -0.45],
+            ])
+              ball(0.25, TI, x + dx, 0.5, dz);
+            for (const [dx, dz] of [
+              [-0.62, -0.1],
+              [-0.21, 0.25],
+              [0.21, 0.25],
+              [0.62, -0.1],
+            ])
+              ball(0.15, OT, x + dx, 0.62, dz);
+            if (step > 1) {
+              for (const [dx, dz] of [
+                [-0.24, 0.05],
+                [0.24, 0.05],
+                [0, -0.35],
+              ])
+                ball(0.24, PT, x + dx, 0.95, dz);
+              ball(0.24, PT, x, 1.3, -0.1);
+            }
+          }
+        for (let i = 0; i < 9; i++) window.__marks["s" + i] = [i - 4, 0, 0.34];
+        window.__marks.patch = [0, 0.75, 0];
+        window.__marks.ptTop = [0, 1.5, 0];
+        window.__marks.bottom = [0, -1.3, 0];
+      }
+      S.finish();
+    </script>
+  </body>
+</html>
