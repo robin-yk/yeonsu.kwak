@@ -940,3 +940,22 @@ h2 + .highlights-grid {
     width: 16% !important;
   }
 }
+
+// Cross-fade between pages; the top bar stays still. Browsers without
+// cross-document view transitions load pages as before.
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  #navbar {
+    view-transition-name: navbar;
+  }
+  ::view-transition-group(navbar) {
+    z-index: 1;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.28s;
+    animation-timing-function: ease-in-out;
+  }
+}
