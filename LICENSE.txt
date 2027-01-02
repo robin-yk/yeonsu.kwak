@@ -1,0 +1,29 @@
+Copyright (c) 2026-2027 Yeonsu Kwak. All rights reserved.
+
+This license covers the original text, figures, images, animations, source code
+and documents in this repository and on https://robin-yk.github.io/yeonsu.kwak/
+(the "Work").
+
+No permission is granted to copy, modify, redistribute, republish, translate or
+create derivative works from the Work, in whole or in part, without prior
+written permission from Yeonsu Kwak (fiske@udel.edu).
+
+No permission is granted to use the Work to train, fine-tune or evaluate
+machine-learning or artificial-intelligence systems, to include it in a dataset,
+or to reproduce its text, figures or code in generated output. All rights to
+text and data mining are reserved, including under Article 4(3) of Directive
+(EU) 2019/790.
+
+No permission is granted to collect the Work by automated means. This includes
+scraping, crawling, data mining, bulk downloading, and retrieval by bots, scripts
+or AI agents acting for another person, except for the search indexing allowed
+below. Bypassing robots.txt or any other access or copy restriction on the
+website is not permitted.
+
+Search engines may index the public pages. Anyone may link to the pages and cite
+published papers with attribution.
+
+Journal covers and other third-party material belong to their owners. The
+website template is covered by the license in THIRD_PARTY_NOTICES.md.
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
